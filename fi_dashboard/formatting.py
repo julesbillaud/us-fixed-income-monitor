@@ -6,6 +6,9 @@ Number formatting and colour rules, applied identically everywhere.
   Indices, FX, cmdty   6,910.39     change  -8.84%     (2 decimals)
   EURUSD-type FX       1.0968       change  -0.49%
   Vol indices          35.89        change  +16.59 pts
+  Macro rates (CPI)    3.73%        change  +0.30 pp   (percentage points)
+  Payrolls, claims     165k         change  +12k
+  PMIs                 54.9         change  +1.00 pts
 """
 
 from __future__ import annotations
@@ -40,6 +43,10 @@ def fmt_level(key: str, v) -> str:
         return f"{v:,.2f}x"
     if f == "yrs":
         return f"{v:,.2f} yrs"
+    if f == "num1":
+        return f"{v:,.1f}"
+    if f == "k":
+        return f"{v:,.0f}k"
     return f"{v:,.2f}"
 
 
@@ -55,6 +62,10 @@ def fmt_change(key: str, d) -> str:
     if kind == "abs":
         suffix = {"ratio": "x", "yrs": " yrs"}.get(CATALOG[key].level_fmt, "")
         return f"{d:+.2f}{suffix}"
+    if kind == "pp":
+        return f"{d:+.2f} pp"
+    if kind == "k":
+        return f"{d:+,.0f}k"
     return f"{d:+.2f} pts"
 
 

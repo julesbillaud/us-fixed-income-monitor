@@ -1,66 +1,102 @@
 """
-Step 2 of the pipeline: CSV files  ->  one time-series table keyed by dashboard series.
+Input CSVs (Python/input/)  ->  analysis tables.
 
-The output is a DataFrame indexed by observation date with one column per
-catalog key (e.g. "ust10y", "s2s10s"). Raw series are read verbatim from their
-Bloomberg column. Derived metrics are computed here, in one place, from their
-documented formula. Missing inputs give a missing output: nothing is filled.
+  weekly  : rates.csv + credit.csv + cross_assets.csv, one row per date (Fridays and month-ends),
+            one column per catalog key, plus the derived metrics.
+  macro   : macro.csv, one row per reference month-end.
+  capex   : hyperscaler_capex_gs.csv (annual GS projections).
+
+Observation grids (the user picks one in the header):
+  "Weekly (Friday close)" : Friday rows only. A Friday whose values are all identical to the previous
+                            Friday (exchange holiday, e.g. 1 Jan 2021) is removed so it is not counted
+                            as a zero change.
+  "Month-end"             : last calendar day of each month (weekend month-ends carry the Friday close).
+Nothing is interpolated or filled.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 from .catalog import CATALOG
 
-DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "processed"
-MARKET_FILES = ["rates.csv", "credit.csv", "markets.csv"]
+INPUT = Path(__file__).resolve().parents[1] / "input"
+WEEKLY_FILES = ["rates.csv", "credit.csv", "cross_assets.csv"]
+GRIDS = ["Weekly (Friday close)", "Month-end"]
 
 
-def load_raw(data_dir: Path = DATA_DIR) -> pd.DataFrame:
-    """Join the market CSVs on date (outer join: no observation is dropped)."""
-    frames = [pd.read_csv(data_dir / f, parse_dates=["date"]).set_index("date") for f in MARKET_FILES]
-    raw = pd.concat(frames, axis=1, join="outer").sort_index()
-    return raw.loc[:, ~raw.columns.duplicated()]
+def _read(name: str) -> pd.DataFrame:
+    """Data block of an input CSV (row 1 = descriptions, row 2 = tickers, data from row 3)."""
+    return pd.read_csv(INPUT / name, header=1, parse_dates=["date"]).set_index("date").sort_index()
 
 
-def _col(raw: pd.DataFrame, name: str) -> pd.Series:
-    """Bloomberg column, or an all-NaN series if the ticker is not in the export."""
-    return raw[name] if name in raw.columns else pd.Series(np.nan, index=raw.index)
+def _to_keys(raw: pd.DataFrame, freq: str) -> pd.DataFrame:
+    cols = {s.ticker: k for k, s in CATALOG.items() if s.ticker and s.freq == freq and s.ticker in raw.columns}
+    return raw[list(cols)].rename(columns=cols)
 
 
-def build_series(raw: pd.DataFrame) -> pd.DataFrame:
-    out = pd.DataFrame(index=raw.index)
-    for key, s in CATALOG.items():
-        if s.source != "derived":
-            out[key] = _col(raw, s.source)
-
-    # Derived metrics. Each line mirrors the "formula" field of the catalog.
-    out["fed12m"] = (out["ois1y"] - out["sofr"]) * 100
-    out["ffz6"] = 100 - _col(raw, "FFZ6 Comdty")
-    out["s2s10s"] = (out["ust10y"] - out["ust2y"]) * 100
-    out["s5s30s"] = (out["ust30y"] - out["ust5y"]) * 100
-    out["s10s30s"] = (out["ust30y"] - out["ust10y"]) * 100
-    out["s3m10y"] = (out["h15_10y"] - out["h15_3m"]) * 100
-    out["fly2s5s10s"] = (2 * out["ust5y"] - out["ust2y"] - out["ust10y"]) * 100
-    out["real5s30s"] = (out["real30y"] - out["real5y"]) * 100
-    out["hy_ig_gap"] = (out["hy_ytw"] - out["ig_ytw"]) * 100
-    out["cdx_ratio"] = out["cdx_hy"] / out["cdx_ig"]
-    out["ig_cushion"] = out["ig_oas"] / out["ig_sdur"]
-    out["ust_bund"] = (out["ust10y"] - out["bund10y"]) * 100
-
-    # If a future export contains the official Bloomberg ticker for a derived
-    # metric (e.g. USYC2Y10 Index), the ticker replaces the formula for the whole
-    # history. The two are never mixed date by date (that would splice two sources).
-    for key, s in CATALOG.items():
-        if s.preferred_ticker and s.preferred_ticker in raw.columns and raw[s.preferred_ticker].notna().any():
-            out[key] = raw[s.preferred_ticker]
+def _add_derived(df: pd.DataFrame) -> pd.DataFrame:
+    """Each line mirrors the `formula` of the catalog entry."""
+    out = df.copy()
+    f = {
+        "s2s10s": lambda d: (d.ust10y - d.ust2y) * 100,
+        "s5s30s": lambda d: (d.ust30y - d.ust5y) * 100,
+        "s10s30s": lambda d: (d.ust30y - d.ust10y) * 100,
+        "s3m10y": lambda d: (d.ust10y - d.ust3m) * 100,
+        "fed12m": lambda d: (d.ois1y - d.sofr) * 100,
+        "be10y_synth": lambda d: d.ust10y - d.real10y,
+        "be5y_synth": lambda d: d.ust5y - d.real5y,
+        "be10y_gap": lambda d: (d.ust10y - d.real10y - d.be10y) * 100,
+        "be5y_gap": lambda d: (d.ust5y - d.real5y - d.be5y) * 100,
+        "ig_pickup": lambda d: (d.ig_ytw - d.ust10y) * 100,
+        "hy_pickup": lambda d: (d.hy_ytw - d.ust10y) * 100,
+        "hy_ig_gap": lambda d: (d.hy_ytw - d.ig_ytw) * 100,
+        "cdx_ratio": lambda d: d.cdx_hy / d.cdx_ig,
+        "ig_vs_tsy": lambda d: 100 * d.ig_tr / d.tsy_tr,
+        "hy_vs_tsy35": lambda d: 100 * d.hy_tr / d.tr_3_5,
+        "ust_bund": lambda d: (d.ust10y - d.de10y) * 100,
+        "brent_wti": lambda d: d.brent - d.wti,
+    }
+    for k, fn in f.items():
+        out[k] = fn(out)
     return out
 
 
-def load_dashboard_data(data_dir: Path = DATA_DIR) -> tuple[pd.DataFrame, pd.DataFrame]:
-    raw = load_raw(data_dir)
-    return raw, build_series(raw)
+def load() -> dict:
+    raw_w = pd.concat([_read(f) for f in WEEKLY_FILES], axis=1)
+    weekly = _add_derived(_to_keys(raw_w, "W"))
+    macro = _to_keys(_read("macro.csv"), "M")
+    macro["real_wage"] = macro["ahe"] - macro["cpi"]
+    capex = pd.read_csv(INPUT / "hyperscaler_capex_gs.csv", header=1)
+    return {"weekly": weekly, "macro": macro, "capex": capex,
+            "catalog_csv": pd.read_csv(INPUT / "series_catalog.csv")}
+
+
+def on_grid(weekly: pd.DataFrame, grid: str) -> pd.DataFrame:
+    idx = weekly.index
+    if grid.startswith("Month-end"):
+        return weekly[idx.is_month_end]
+    fri = weekly[idx.weekday == 4]
+    raw_cols = [k for k in fri.columns if CATALOG[k].ticker]
+    same_as_prev = (fri[raw_cols].diff().abs().sum(axis=1, min_count=1) == 0)
+    return fri[~same_as_prev]
+
+
+def holiday_rows(weekly: pd.DataFrame) -> list[pd.Timestamp]:
+    fri = weekly[weekly.index.weekday == 4]
+    raw_cols = [k for k in fri.columns if CATALOG[k].ticker]
+    mask = fri[raw_cols].diff().abs().sum(axis=1, min_count=1) == 0
+    return list(fri.index[mask])
+
+
+def nearest_on_or_before(index: pd.DatetimeIndex, target: pd.Timestamp) -> pd.Timestamp | None:
+    pos = index.searchsorted(target, side="right") - 1
+    return index[pos] if pos >= 0 else None
+
+
+def macro_asof(macro: pd.DataFrame, asof: pd.Timestamp) -> pd.DataFrame:
+    """Macro rows whose reference month ends on or before the as-of date (no look-ahead on dates)."""
+    return macro.loc[:asof]
+

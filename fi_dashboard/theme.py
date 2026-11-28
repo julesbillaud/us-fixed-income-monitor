@@ -14,8 +14,10 @@ TEXT = "#2B2118"
 MUTED = "#7A6A58"
 GRID = "#E6DDCD"
 
-# Categorical chart palette, fixed order (validated: CVD-safe on the beige surface)
-SERIES = ["#1f5aa6", "#c0632b", "#1a9a74", "#7b5cc4"]
+# Categorical chart palette, fixed order (6 slots validated: CVD-safe, contrast >= 3:1 on the beige surface)
+SERIES = ["#1f5aa6", "#c0632b", "#1a9a74", "#7b5cc4", "#c9497e", "#a87a00"]
+# Ordinal blue ramp for ordered categories (e.g. Treasury maturity buckets, short -> long); validated
+RAMP = ["#74abec", "#4f92e3", "#2a72cc", "#1d58a3", "#16427c", "#0d2c56"]
 CONTEXT = "#B5A792"     # earlier / comparison observations
 
 FONT_BODY = "Helvetica Neue, Helvetica, Arial, sans-serif"
@@ -67,6 +69,9 @@ table.hm td.na {{ color: {MUTED}; background: #EEE7DA; }}
 table.hm td.flat {{ background: {CARD}; }}
 .diag {{ background: {CARD}; border-left: 3px solid {SUBTITLE}; padding: 8px 12px; margin: 4px 0 8px 0; font-size: 0.9rem; }}
 .src-note {{ color: #9A8C7A; font-size: 0.72rem; line-height: 1.35; margin: -0.4rem 0 1.0rem 0; }}
+.section-title {{ font-family: {FONT_TITLE}; color: {TITLE}; font-size: 1.35rem; font-weight: 600; margin: 1.2rem 0 0.2rem 0; }}
+.chart-q {{ color: {SUBTITLE}; font-size: 0.92rem; font-style: italic; margin: -0.2rem 0 0.4rem 0; }}
+.warn-note {{ color: #8C5A2B; font-size: 0.78rem; margin: -0.3rem 0 0.8rem 0; }}
 .footer {{ color: {MUTED}; font-size: 0.78rem; border-top: 1px solid {BORDER}; margin-top: 2rem; padding-top: 0.6rem; }}
 </style>
 """

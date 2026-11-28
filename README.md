@@ -1,64 +1,58 @@
 # US Fixed Income Monitor
 
-A Streamlit dashboard for a US fixed-income portfolio manager: rates, Fed pricing,
-credit and cross-asset context, built on a Bloomberg (BQL) export.
+Streamlit dashboard for a US fixed-income portfolio manager: rates, Fed pricing, credit, macro and
+cross-asset drivers, built on a Bloomberg export (Dec-2020 to today, weekly Friday closes and month-ends).
 
-## Run it
+## Run
 
 ```bash
 pip install -r requirements.txt
-python scripts/build_data.py          # Bloomberg Excel -> data/processed/*.csv
-python scripts/build_methodology.py   # regenerate Methodology.xlsx
 streamlit run app.py
 ```
 
-## Project layout
+## Update the data
 
-| Path | Role |
+```bash
+python scripts/update_excel_labels.py   # row 1 of ../Data Dashboard.xlsx from input/series_dictionary.csv
+python scripts/export_inputs.py         # ../Data Dashboard.xlsx -> input/*.csv
+python scripts/build_methodology.py     # regenerate Methodology.xlsx
+```
+
+## Inputs (`input/`)
+
+Each CSV keeps the workbook layout: row 1 = description, row 2 = Bloomberg ticker | field, data from row 3.
+
+| File | Content |
 |---|---|
-| `scripts/build_data.py` | Reads the `... Value` sheets of `../Data Dashboard.xlsx`, turns Bloomberg errors into empty cells, writes clean CSVs and a data-quality log. No interpolation or filling. |
-| `data/processed/` | `rates.csv`, `credit.csv`, `markets.csv`, `macro.csv`, `data_quality.csv` |
-| `fi_dashboard/catalog.py` | Single source of truth: every series, its Bloomberg ticker/field, display format, colour rule, and the screen layouts |
-| `fi_dashboard/data.py` | Joins the CSVs, maps tickers to series keys, computes the few derived spreads (each with a documented formula) |
-| `fi_dashboard/analytics.py` | Changes over horizons (prev, 1W, MTD, 6M, YTD), move size versus volatility, curve-move classification |
-| `fi_dashboard/formatting.py` | Number formats (%, bp, points) and red / green / neutral colour rules |
-| `fi_dashboard/components.py` | KPI tiles and the HTML change heatmap |
-| `fi_dashboard/tab_summary.py` | Tab 1: key levels and market-moves heatmap |
-| `fi_dashboard/tab_rates.py` | Tab 2: policy-rate tiles, Treasury curve comparison, Fed vs market, slopes, time series |
-| `fi_dashboard/tab_credit.py` | Tab 3: spread and carry tiles, IG vs HY comparison, sector total returns, IG excess returns, credit betas |
-| `fi_dashboard/tab_multi.py` | Tab 4: cross-asset tiles, performance ranking, global 10Y yields, free comparison, stock-bond scatter, correlation matrix, sector P/E |
-| `fi_dashboard/charts.py` | Reusable chart blocks (compare over time, scatter, correlation, bars) and the grey source notes |
-| `fi_dashboard/theme.py` | Visual identity (beige surface, brown headings, validated chart palette) |
-| `app.py` | Streamlit entry point: header, as-of selector, tabs, source footer |
-| `scripts/build_methodology.py` | Generates `Methodology.xlsx` from the code |
-| `Methodology.xlsx` | Full methodology: pipeline, series catalog, derived metrics, calculation rules, conventions, data gaps |
+| `rates.csv` | UST H.15 curve, UST total-return buckets, TIPS, breakevens, inflation swaps, Fed and SOFR OIS |
+| `credit.csv` | Bloomberg credit total-return indices, IG/HY yield to worst, IG spread duration, CDX IG/HY |
+| `cross_assets.csv` | MOVE, VIX, FX, commodities, equity indices, GS FCI, Germany/UK/Japan 2Y and 10Y |
+| `macro.csv` | Inflation, labour, PMIs, GDP (monthly, dated at the reference month) |
+| `synthetic_cds.csv` | 33 single-name 5Y CDS (monthly), not used yet |
+| `hyperscaler_capex_gs.csv` | Goldman Sachs hyperscaler capex projections (annual) |
+| `series_dictionary.csv` | Name, family, unit, frequency, sector, status for every ticker (single source) |
+| `series_catalog.csv` | Dictionary + measured coverage (first/last date, observations) |
 
-## Principles
+## Code (`fi_dashboard/`)
 
-1. **Tickers before calculations.** Each figure shows its Bloomberg ticker | field.
-   Breakevens come from `USGGBE05` / `USGGBE10`, not from nominal minus real.
-2. **Derived metrics are minimal and documented.** Only market-standard spreads between
-   two tradable tickers (curve slopes, 1Y SOFR OIS minus SOFR, 100 minus futures price).
-   If an official ticker for a spread is exported (e.g. `USYC2Y10 Index`), it replaces the formula.
-3. **No invented data.** Missing values show as N/A; no forward-fill, no proxy; two sources of
-   the same curve are never spliced.
+| File | Role |
+|---|---|
+| `catalog.py` | Short keys, formats, change units, colour rules and derived formulas (names/units from the dictionary) |
+| `data.py` | Loads the CSVs, derived metrics, weekly and month-end grids |
+| `analytics.py` | Changes, volatility-scaled move scores, percentiles, rebasing, drawdown, rolling beta, curve labels |
+| `charts.py` | Chart helpers that refuse to put different units on one axis; source and "to confirm" notes |
+| `components.py` | KPI tiles and the change heatmap |
+| `tab_summary.py`, `tab_rates.py`, `tab_credit.py` | The three tabs |
+| `theme.py` | Beige / brown visual identity and validated colour palettes |
 
-## Analysis period
+## Rules
 
-Two selectors in the header, **From** and **As of**, set the period used by every tab; a banner at
-the top of the page always shows both dates. Tiles show the change versus the previous observation and
-since From; the heatmap starts with a "Since From" column; all time charts, scatters and correlations
-use the From to As of window.
+1. Only series of the same nature and unit share an axis; otherwise separate panels or base 100 on the same date.
+2. Units are printed on every axis (%, bp, base 100, index points, thousands, years).
+3. Weekly and monthly data are never mixed in one calculation; monthly charts say so.
+4. Tickers are preferred to calculations; every derived metric shows its formula.
+5. Series still to be confirmed on Bloomberg are flagged on screen.
+6. No interpolation, no fill: missing data is N/A.
 
-## Checking the data on screen
-
-The header toggle **Show tickers & methodology** prints, in light grey, the Bloomberg ticker | field
-(or the formula) under every tile, heatmap row and chart, plus the methodology notes. Switch it off
-for a clean presentation.
-
-## Updating the data
-
-Export from Bloomberg with the same sheet and column names, save as `Data Dashboard.xlsx`
-in the parent folder (or pass a path to `build_data.py`), then rerun the two scripts.
-With daily history, tiles switch to day-on-day changes and heatmap colours switch from the
-provisional calibration to realised volatility automatically.
+Header controls: observation grid (weekly / month-end), as-of date, period or custom reference date, and a
+"Show tickers & methodology" toggle that prints sources and method notes in light grey.
