@@ -1,122 +1,122 @@
-sheet,ticker,name,family,unit,frequency,sector,status,note
-Taux,H15T10Y Index,US Treasury 10Y yield (Fed H.15 constant maturity),UST yield,%,Weekly + month-end,,confirmed,Fed H.15 constant-maturity series; published with a one-day lag
-Taux,H15T1M Index,US Treasury 1M yield (Fed H.15 constant maturity),UST yield,%,Weekly + month-end,,confirmed,
-Taux,H15T3M Index,US Treasury 3M yield (Fed H.15 constant maturity),UST yield,%,Weekly + month-end,,confirmed,
-Taux,H15T6M Index,US Treasury 6M yield (Fed H.15 constant maturity),UST yield,%,Weekly + month-end,,confirmed,
-Taux,H15T1Y Index,US Treasury 1Y yield (Fed H.15 constant maturity),UST yield,%,Weekly + month-end,,confirmed,
-Taux,H15T2Y Index,US Treasury 2Y yield (Fed H.15 constant maturity),UST yield,%,Weekly + month-end,,confirmed,
-Taux,H15T5Y Index,US Treasury 5Y yield (Fed H.15 constant maturity),UST yield,%,Weekly + month-end,,confirmed,
-Taux,H15T7Y Index,US Treasury 7Y yield (Fed H.15 constant maturity),UST yield,%,Weekly + month-end,,confirmed,
-Taux,H15T20Y Index,US Treasury 20Y yield (Fed H.15 constant maturity),UST yield,%,Weekly + month-end,,confirmed,
-Taux,H15T30Y Index,US Treasury 30Y yield (Fed H.15 constant maturity),UST yield,%,Weekly + month-end,,confirmed,
-Taux,LT01TRUU Index,Bloomberg US Treasury 1-3Y total return index,UST total return index,index points,Weekly + month-end,,to confirm,Maturity bucket per workbook label; confirm with DES
-Taux,LT02TRUU Index,Bloomberg US Treasury 3-5Y total return index,UST total return index,index points,Weekly + month-end,,to confirm,Maturity bucket per workbook label; confirm with DES
-Taux,LT03TRUU Index,Bloomberg US Treasury 5-7Y total return index,UST total return index,index points,Weekly + month-end,,to confirm,Maturity bucket per workbook label; confirm with DES
-Taux,LT09TRUU Index,Bloomberg US Treasury 7-10Y total return index,UST total return index,index points,Weekly + month-end,,to confirm,Maturity bucket per workbook label; confirm with DES
-Taux,LT10TRUU Index,Bloomberg US Treasury 10-20Y total return index,UST total return index,index points,Weekly + month-end,,to confirm,Maturity bucket per workbook label; confirm with DES
-Taux,LT11TRUU Index,Bloomberg US Treasury 20Y+ total return index,UST total return index,index points,Weekly + month-end,,to confirm,Maturity bucket per workbook label; confirm with DES
-Taux,LT08TRUU Index,Bloomberg US Treasury total return index LT08 (segment unknown),UST total return index,index points,Weekly + month-end,,to confirm,Segment unknown; not used in comparisons until confirmed with DES
-Taux,LT12TRUU Index,Bloomberg US Treasury total return index LT12 (segment unknown),UST total return index,index points,Weekly + month-end,,to confirm,Segment unknown; not used in comparisons until confirmed with DES
-Taux,USGGBE10 Index,US 10Y breakeven inflation (Bloomberg),Breakeven inflation,%,Weekly + month-end,,confirmed,Market breakeven; approx. 10Y nominal minus 10Y TIPS real yield
-Taux,USGGBE05 Index,US 5Y breakeven inflation (Bloomberg),Breakeven inflation,%,Weekly + month-end,,confirmed,Market breakeven; approx. 5Y nominal minus 5Y TIPS real yield
-Taux,USSWIT2 Curncy,USD 2Y zero-coupon inflation swap (CPI),Inflation swap,%,Weekly + month-end,,confirmed,Inflation expectation; compare to breakevens and CPI
-Taux,FWISUS55 Index,USD 5Y5Y forward inflation swap,Inflation swap,%,Weekly + month-end,,confirmed,Long-term inflation expectation
-Taux,FEDL01 Index,Effective fed funds rate (EFFR),Policy rate,%,Weekly + month-end,,confirmed,
-Taux,SOFRRATE Index,Secured overnight financing rate (SOFR),Policy rate,%,Weekly + month-end,,confirmed,
-Taux,IRRBIOER Index,Interest rate on reserve balances (IORB),Policy rate,%,Weekly + month-end,,confirmed,
-Taux,USOSFRA Curncy,USD SOFR OIS 1M,OIS,%,Weekly + month-end,,confirmed,Average expected SOFR over 1 month
-Taux,USOSFRC Curncy,USD SOFR OIS 3M,OIS,%,Weekly + month-end,,confirmed,Average expected SOFR over 3 months
-Taux,USOSFRF Curncy,USD SOFR OIS 6M,OIS,%,Weekly + month-end,,confirmed,Average expected SOFR over 6 months
-Taux,USOSFR1 Curncy,USD SOFR OIS 1Y,OIS,%,Weekly + month-end,,confirmed,Average expected SOFR over 1 year; not the rate in one year
-Taux,FDTR Index,Fed funds target rate (upper bound),Policy rate,%,Weekly + month-end,,confirmed,Step series: plot as steps
-Taux,FDTRFTRL Index,Fed funds target rate (lower bound),Policy rate,%,Weekly + month-end,,confirmed,Step series: plot as steps
-Taux,GTII10 Govt | YLD_YTM_MID,US 10Y TIPS real yield (generic),Real yield,%,Weekly + month-end,,confirmed,
-Taux,GTII5 Govt | YLD_YTM_MID,US 5Y TIPS real yield (generic),Real yield,%,Weekly + month-end,,confirmed,
-Taux,CTII20 Govt | YLD_YTM_MID,US 20Y TIPS real yield (current on-the-run),Real yield,%,Weekly + month-end,,to confirm,Workbook label said Canada 20Y RRB; levels match US 20Y TIPS; confirm with DES
-Credit,LBUSTRUU Index,Bloomberg US Aggregate total return index,Credit total return index,index points,Weekly + month-end,,confirmed,
-Credit,LUATTRUU Index,Bloomberg US Treasury total return index,UST total return index,index points,Weekly + month-end,,confirmed,Benchmark for IG relative performance (similar duration)
-Credit,LD08TRUU Index,Bloomberg index LD08TRUU (definition unknown),Credit total return index,index points,Weekly + month-end,,to confirm,Definition unknown; not used in comparisons until confirmed with DES
-Credit,LUACTRUU Index,Bloomberg US Corporate investment grade total return index,Credit total return index,index points,Weekly + month-end,,confirmed,
-Credit,LUMSTRUU Index,Bloomberg US MBS total return index,Credit total return index,index points,Weekly + month-end,,confirmed,
-Credit,LUCMTRUU Index,Bloomberg US CMBS total return index,Credit total return index,index points,Weekly + month-end,,confirmed,
-Credit,LF98TRUU Index,Bloomberg US Corporate high yield total return index,Credit total return index,index points,Weekly + month-end,,confirmed,
-Credit,LUACTRUU Index | YIELD_TO_WORST,US Corporate IG index yield to worst,Credit yield,%,Weekly + month-end,,confirmed,All-in yield; compare to UST 10Y
-Credit,LUACTRUU Index | INDEX_BLENDED_SPREAD_DUR,US Corporate IG index spread duration,Duration,years,Weekly + month-end,,confirmed,A duration in years; never a spread
-Credit,LUACTRUU Index | INDEX_MARKET_VALUE,US Corporate IG index market value,Market value,USD mn,Weekly + month-end,,to confirm,Unit assumed USD millions (7.6m = USD 7.6tn); confirm with FLDS
-Credit,LF98TRUU Index | YIELD_TO_WORST,US Corporate HY index yield to worst,Credit yield,%,Weekly + month-end,,confirmed,All-in yield; compare to UST 10Y
-Credit,IBOXUMAE Curncy,Markit CDX North America IG 5Y spread,CDS index,bp,Weekly + month-end,,to confirm,Workbook label said iBoxx USD Liquid IG; levels (46-108) match CDX IG 5Y spread in bp; confirm with DES
-Credit,IBOXHYSE Curncy,Markit CDX North America HY 5Y spread,CDS index,bp,Weekly + month-end,,to confirm,Workbook label said iBoxx USD Liquid HY; levels (269-610) match CDX HY 5Y spread in bp; confirm with DES
-Credit,I28804 Index,Index I28804 (definition unknown),Credit total return index,index points,Weekly + month-end,,to confirm,Definition unknown; not used in comparisons until confirmed with DES
-Credit,G0Q1 Index,ICE BofA index G0Q1 (definition unknown),UST total return index,index points,Weekly + month-end,,to confirm,Likely an ICE BofA US Treasury bucket; not used until confirmed with DES
-Credit,G0Q2 Index,ICE BofA index G0Q2 (definition unknown),UST total return index,index points,Weekly + month-end,,to confirm,Likely an ICE BofA US Treasury bucket; not used until confirmed with DES
-Credit,G0Q3 Index,ICE BofA index G0Q3 (definition unknown),UST total return index,index points,Weekly + month-end,,to confirm,Likely an ICE BofA US Treasury bucket; not used until confirmed with DES
-Credit,G0Q4 Index,ICE BofA index G0Q4 (definition unknown),UST total return index,index points,Weekly + month-end,,to confirm,Likely an ICE BofA US Treasury bucket; not used until confirmed with DES
-Macro,CPI YOY Index,US CPI (YoY),Inflation,%,Monthly (reference month-end),,confirmed,Dated at end of reference month; released mid following month
-Macro,CPI XYOY Index,US core CPI (YoY),Inflation,%,Monthly (reference month-end),,confirmed,Dated at end of reference month
-Macro,PCE DEFY Index,US PCE deflator (YoY),Inflation,%,Monthly (reference month-end),,confirmed,Dated at end of reference month
-Macro,PCE CYOY Index,US core PCE deflator (YoY),Inflation,%,Monthly (reference month-end),,confirmed,Dated at end of reference month
-Macro,MPMIUSMA Index,S&P Global US manufacturing PMI,Activity survey (PMI),index (50 = neutral),Monthly (reference month-end),,confirmed,Starts Nov-2023 in this export
-Macro,MPMIUSSA Index,S&P Global US services PMI,Activity survey (PMI),index (50 = neutral),Monthly (reference month-end),,confirmed,Starts Nov-2023 in this export
-Macro,NAPMPMI Index,ISM manufacturing PMI,Activity survey (PMI),index (50 = neutral),Monthly (reference month-end),,confirmed,
-Macro,NAPMNMI Index,ISM services PMI,Activity survey (PMI),index (50 = neutral),Monthly (reference month-end),,confirmed,
-Macro,GDP CQOQ Index,US real GDP (QoQ annualised),Growth,%,Quarterly (quarter-end),,confirmed,Quarterly; dated at quarter-end
-Macro,NFP TCH Index,US nonfarm payrolls (monthly change),Labour market,thousands,Monthly (reference month-end),,confirmed,
-Macro,USURTOT Index,US unemployment rate,Labour market,%,Monthly (reference month-end),,confirmed,
-Macro,AHE YOY% Index,US average hourly earnings (YoY),Wages,%,Monthly (reference month-end),,confirmed,
-Macro,INJCJC Index,US initial jobless claims,Labour market,thousands,Monthly (reference month-end),,confirmed,Weekly release sampled at month-end
-Macro,INJCSP Index,US continuing jobless claims,Labour market,thousands,Monthly (reference month-end),,to confirm,Workbook label said initial claims 4-week average; levels (~1.7m) match continuing claims; confirm with DES
-Macro,JOLTTOTL Index,US JOLTS job openings,Labour market,thousands,Monthly (reference month-end),,confirmed,Released with a two-month lag
-Cross-Assets,MOVE Index,ICE BofA MOVE index (Treasury implied volatility),Volatility,index points,Weekly + month-end,,confirmed,
-Cross-Assets,VIX Index,CBOE VIX (S&P 500 implied volatility),Volatility,index points,Weekly + month-end,,confirmed,
-Cross-Assets,DXY Curncy,US dollar index (DXY),FX,index points,Weekly + month-end,,confirmed,
-Cross-Assets,EURUSD Curncy,EUR/USD spot,FX,USD per EUR,Weekly + month-end,,confirmed,
-Cross-Assets,USDJPY Curncy,USD/JPY spot,FX,JPY per USD,Weekly + month-end,,confirmed,
-Cross-Assets,GBPUSD Curncy,GBP/USD spot,FX,USD per GBP,Weekly + month-end,,confirmed,
-Cross-Assets,CO1 Comdty,Brent crude oil (front-month future),Commodity,USD/bbl,Weekly + month-end,,confirmed,
-Cross-Assets,CL1 Comdty,WTI crude oil (front-month future),Commodity,USD/bbl,Weekly + month-end,,confirmed,
-Cross-Assets,NG1 Comdty,Henry Hub natural gas (front-month future),Commodity,USD/MMBtu,Weekly + month-end,,confirmed,
-Cross-Assets,SPX Index,S&P 500 index,Equity index,index points,Weekly + month-end,,confirmed,
-Cross-Assets,NDX Index,Nasdaq 100 index,Equity index,index points,Weekly + month-end,,confirmed,
-Cross-Assets,CCMP Index,Nasdaq Composite index,Equity index,index points,Weekly + month-end,,confirmed,
-Cross-Assets,XAU Curncy,Gold spot,Commodity,USD/oz,Weekly + month-end,,confirmed,
-Cross-Assets,HG1 Comdty,Copper (front-month future),Commodity,USc/lb,Weekly + month-end,,confirmed,
-Cross-Assets,GSUSFCI Index,Goldman Sachs US financial conditions index,Financial conditions,index (100 = average),Weekly + month-end,,confirmed,Above 100 = tighter conditions
-Cross-Assets,GTDEM10Y Govt | YLD_YTM_MID,Germany 10Y government bond yield,Global government yield,%,Weekly + month-end,,confirmed,
-Cross-Assets,GTJPY10Y Govt | YLD_YTM_MID,Japan 10Y government bond yield,Global government yield,%,Weekly + month-end,,confirmed,
-Cross-Assets,GTGBP10Y Govt | YLD_YTM_MID,UK 10Y government bond yield,Global government yield,%,Weekly + month-end,,confirmed,
-Cross-Assets,GTDEM2Y Govt | YLD_YTM_MID,Germany 2Y government bond yield,Global government yield,%,Weekly + month-end,,confirmed,
-Cross-Assets,GTJPY2Y Govt | YLD_YTM_MID,Japan 2Y government bond yield,Global government yield,%,Weekly + month-end,,confirmed,
-Cross-Assets,GTGBP2Y Govt | YLD_YTM_MID,UK 2Y government bond yield,Global government yield,%,Weekly + month-end,,confirmed,
-Synthetic CDS,CT355268 MSG1 Curncy,AMD 5Y CDS,Single-name CDS,bp,Monthly (month-end),Information Technology,confirmed,
-Synthetic CDS,CY179834 MSG1 Curncy,Apple 5Y CDS,Single-name CDS,bp,Monthly (month-end),Information Technology,confirmed,
-Synthetic CDS,CIBM1U5 MSG1 Curncy,IBM 5Y CDS,Single-name CDS,bp,Monthly (month-end),Information Technology,confirmed,
-Synthetic CDS,CCVX1U5 MSG1 Curncy,Chevron 5Y CDS,Single-name CDS,bp,Monthly (month-end),Energy,confirmed,
-Synthetic CDS,CAEP1U5 MSG1 Curncy,American Electric Power 5Y CDS,Single-name CDS,bp,Monthly (month-end),Utilities,confirmed,
-Synthetic CDS,CNUE1U5 MSG1 Curncy,Nucor 5Y CDS,Single-name CDS,bp,Monthly (month-end),Materials,confirmed,
-Synthetic CDS,CY084531 MSG1 Curncy,Duke Energy 5Y CDS,Single-name CDS,bp,Monthly (month-end),Utilities,confirmed,
-Synthetic CDS,CSO1U5 MSG1 Curncy,Southern Co. 5Y CDS,Single-name CDS,bp,Monthly (month-end),Utilities,confirmed,
-Synthetic CDS,CFPL1U5 MSG1 Curncy,NextEra Energy Capital 5Y CDS,Single-name CDS,bp,Monthly (month-end),Utilities,confirmed,
-Synthetic CDS,CUTX1U5 MSG1 Curncy,RTX 5Y CDS,Single-name CDS,bp,Monthly (month-end),Industrials,confirmed,
-Synthetic CDS,CUNP1U5 MSG1 Curncy,Union Pacific 5Y CDS,Single-name CDS,bp,Monthly (month-end),Industrials,confirmed,
-Synthetic CDS,CCAT1U5 MSG1 Curncy,Caterpillar 5Y CDS,Single-name CDS,bp,Monthly (month-end),Industrials,confirmed,
-Synthetic CDS,CEMN1U5 MSG1 Curncy,Eastman Chemical 5Y CDS,Single-name CDS,bp,Monthly (month-end),Materials,confirmed,
-Synthetic CDS,CX355476 MSG1 Curncy,Unidentified issuer CX355476 5Y CDS,Single-name CDS,bp,Monthly (month-end),Unknown,to confirm,Issuer not named in the workbook; identify with DES before sector grouping
-Synthetic CDS,CIP1U5 MSG1 Curncy,International Paper 5Y CDS,Single-name CDS,bp,Monthly (month-end),Materials,confirmed,
-Synthetic CDS,CPLD1U5 MSG1 Curncy,Prologis 5Y CDS,Single-name CDS,bp,Monthly (month-end),Real Estate,confirmed,
-Synthetic CDS,CSPG1U5 MSG1 Curncy,Simon Property Group 5Y CDS,Single-name CDS,bp,Monthly (month-end),Real Estate,confirmed,
-Synthetic CDS,CT368896 MSG1 Curncy,Host Hotels & Resorts 5Y CDS,Single-name CDS,bp,Monthly (month-end),Real Estate,confirmed,
-Synthetic CDS,CWMT1U5 MSG1 Curncy,Walmart 5Y CDS,Single-name CDS,bp,Monthly (month-end),Consumer Staples,confirmed,
-Synthetic CDS,CPG1U5 MSG1 Curncy,Procter & Gamble 5Y CDS,Single-name CDS,bp,Monthly (month-end),Consumer Staples,confirmed,
-Synthetic CDS,CKFT1U5 MSG1 Curncy,Mondelez 5Y CDS,Single-name CDS,bp,Monthly (month-end),Consumer Staples,confirmed,
-Synthetic CDS,CJPM1U5 MSG1 Curncy,JPMorgan Chase 5Y CDS,Single-name CDS,bp,Monthly (month-end),Financials,confirmed,
-Synthetic CDS,CBAC1U5 MSG1 Curncy,Bank of America 5Y CDS,Single-name CDS,bp,Monthly (month-end),Financials,confirmed,
-Synthetic CDS,CWFC1U5 MSG1 Curncy,Wells Fargo 5Y CDS,Single-name CDS,bp,Monthly (month-end),Financials,confirmed,
-Synthetic CDS,CSBC1U5 MSG1 Curncy,AT&T 5Y CDS,Single-name CDS,bp,Monthly (month-end),Communication Services,confirmed,
-Synthetic CDS,CVZGF1U5 MSG1 Curncy,Verizon 5Y CDS,Single-name CDS,bp,Monthly (month-end),Communication Services,confirmed,
-Synthetic CDS,CY316690 MSG1 Curncy,T-Mobile USA 5Y CDS,Single-name CDS,bp,Monthly (month-end),Communication Services,confirmed,
-Synthetic CDS,CBMY1U5 MSG1 Curncy,Bristol-Myers Squibb 5Y CDS,Single-name CDS,bp,Monthly (month-end),Health Care,confirmed,
-Synthetic CDS,CT350857 MSG1 Curncy,UnitedHealth Group 5Y CDS,Single-name CDS,bp,Monthly (month-end),Health Care,confirmed,
-Synthetic CDS,CPFE1U5 MSG1 Curncy,Pfizer 5Y CDS,Single-name CDS,bp,Monthly (month-end),Health Care,confirmed,
-Synthetic CDS,CHD1U5 MSG1 Curncy,Home Depot 5Y CDS,Single-name CDS,bp,Monthly (month-end),Consumer Discretionary,confirmed,
-Synthetic CDS,CY075977 MSG1 Curncy,General Motors 5Y CDS,Single-name CDS,bp,Monthly (month-end),Consumer Discretionary,confirmed,
-Synthetic CDS,LOW CDS USD SR 5Y D14 Corp,Lowe's 5Y CDS (senior USD),Single-name CDS,bp,Monthly (month-end),Consumer Discretionary,confirmed,
+sheet,ticker,name,family,unit,frequency,sector,note
+Taux,H15T10Y Index,US Treasury 10Y yield (Fed H.15 constant maturity),UST yield,%,Weekly + month-end,,Fed H.15 constant-maturity series; published with a one-day lag
+Taux,H15T1M Index,US Treasury 1M yield (Fed H.15 constant maturity),UST yield,%,Weekly + month-end,,
+Taux,H15T3M Index,US Treasury 3M yield (Fed H.15 constant maturity),UST yield,%,Weekly + month-end,,
+Taux,H15T6M Index,US Treasury 6M yield (Fed H.15 constant maturity),UST yield,%,Weekly + month-end,,
+Taux,H15T1Y Index,US Treasury 1Y yield (Fed H.15 constant maturity),UST yield,%,Weekly + month-end,,
+Taux,H15T2Y Index,US Treasury 2Y yield (Fed H.15 constant maturity),UST yield,%,Weekly + month-end,,
+Taux,H15T5Y Index,US Treasury 5Y yield (Fed H.15 constant maturity),UST yield,%,Weekly + month-end,,
+Taux,H15T7Y Index,US Treasury 7Y yield (Fed H.15 constant maturity),UST yield,%,Weekly + month-end,,
+Taux,H15T20Y Index,US Treasury 20Y yield (Fed H.15 constant maturity),UST yield,%,Weekly + month-end,,
+Taux,H15T30Y Index,US Treasury 30Y yield (Fed H.15 constant maturity),UST yield,%,Weekly + month-end,,
+Taux,LT01TRUU Index,Bloomberg US Treasury 1-3Y total return index,UST total return index,index points,Weekly + month-end,,Bloomberg US Treasury 1-3 year bucket
+Taux,LT02TRUU Index,Bloomberg US Treasury 3-5Y total return index,UST total return index,index points,Weekly + month-end,,Bloomberg US Treasury 3-5 year bucket
+Taux,LT03TRUU Index,Bloomberg US Treasury 5-7Y total return index,UST total return index,index points,Weekly + month-end,,Bloomberg US Treasury 5-7 year bucket
+Taux,LT09TRUU Index,Bloomberg US Treasury 7-10Y total return index,UST total return index,index points,Weekly + month-end,,Bloomberg US Treasury 7-10 year bucket
+Taux,LT10TRUU Index,Bloomberg US Treasury 10-20Y total return index,UST total return index,index points,Weekly + month-end,,Bloomberg US Treasury 10-20 year bucket
+Taux,LT11TRUU Index,Bloomberg US Treasury 20Y+ total return index,UST total return index,index points,Weekly + month-end,,Bloomberg US Treasury 20+ year bucket
+Taux,LT08TRUU Index,Bloomberg US Treasury total return index (LT08),UST total return index,index points,Weekly + month-end,,Exported for reference; not used by the dashboard
+Taux,LT12TRUU Index,Bloomberg US Treasury total return index (LT12),UST total return index,index points,Weekly + month-end,,Exported for reference; not used by the dashboard
+Taux,USGGBE10 Index,US 10Y breakeven inflation (Bloomberg),Breakeven inflation,%,Weekly + month-end,,Market breakeven; approx. 10Y nominal minus 10Y TIPS real yield
+Taux,USGGBE05 Index,US 5Y breakeven inflation (Bloomberg),Breakeven inflation,%,Weekly + month-end,,Market breakeven; approx. 5Y nominal minus 5Y TIPS real yield
+Taux,USSWIT2 Curncy,USD 2Y zero-coupon inflation swap (CPI),Inflation swap,%,Weekly + month-end,,Inflation expectation; compare to breakevens and CPI
+Taux,FWISUS55 Index,USD 5Y5Y forward inflation swap,Inflation swap,%,Weekly + month-end,,Long-term inflation expectation
+Taux,FEDL01 Index,Effective fed funds rate (EFFR),Policy rate,%,Weekly + month-end,,
+Taux,SOFRRATE Index,Secured overnight financing rate (SOFR),Policy rate,%,Weekly + month-end,,
+Taux,IRRBIOER Index,Interest rate on reserve balances (IORB),Policy rate,%,Weekly + month-end,,
+Taux,USOSFRA Curncy,USD SOFR OIS 1M,OIS,%,Weekly + month-end,,Average expected SOFR over 1 month
+Taux,USOSFRC Curncy,USD SOFR OIS 3M,OIS,%,Weekly + month-end,,Average expected SOFR over 3 months
+Taux,USOSFRF Curncy,USD SOFR OIS 6M,OIS,%,Weekly + month-end,,Average expected SOFR over 6 months
+Taux,USOSFR1 Curncy,USD SOFR OIS 1Y,OIS,%,Weekly + month-end,,Average expected SOFR over 1 year; not the rate in one year
+Taux,FDTR Index,Fed funds target rate (upper bound),Policy rate,%,Weekly + month-end,,Step series: plot as steps
+Taux,FDTRFTRL Index,Fed funds target rate (lower bound),Policy rate,%,Weekly + month-end,,Step series: plot as steps
+Taux,GTII10 Govt | YLD_YTM_MID,US 10Y TIPS real yield (generic),Real yield,%,Weekly + month-end,,
+Taux,GTII5 Govt | YLD_YTM_MID,US 5Y TIPS real yield (generic),Real yield,%,Weekly + month-end,,
+Taux,CTII20 Govt | YLD_YTM_MID,US 20Y TIPS real yield (current on-the-run),Real yield,%,Weekly + month-end,,Current 20Y TIPS (US Treasury inflation-indexed)
+Credit,LBUSTRUU Index,Bloomberg US Aggregate total return index,Credit total return index,index points,Weekly + month-end,,
+Credit,LUATTRUU Index,Bloomberg US Treasury total return index,UST total return index,index points,Weekly + month-end,,Benchmark for IG relative performance (similar duration)
+Credit,LD08TRUU Index,Bloomberg total return index (LD08),Credit total return index,index points,Weekly + month-end,,Exported for reference; not used by the dashboard
+Credit,LUACTRUU Index,Bloomberg US Corporate investment grade total return index,Credit total return index,index points,Weekly + month-end,,
+Credit,LUMSTRUU Index,Bloomberg US MBS total return index,Credit total return index,index points,Weekly + month-end,,
+Credit,LUCMTRUU Index,Bloomberg US CMBS total return index,Credit total return index,index points,Weekly + month-end,,
+Credit,LF98TRUU Index,Bloomberg US Corporate high yield total return index,Credit total return index,index points,Weekly + month-end,,
+Credit,LUACTRUU Index | YIELD_TO_WORST,US Corporate IG index yield to worst,Credit yield,%,Weekly + month-end,,All-in yield; compare to UST 10Y
+Credit,LUACTRUU Index | INDEX_BLENDED_SPREAD_DUR,US Corporate IG index spread duration,Duration,years,Weekly + month-end,,A duration in years; never a spread
+Credit,LUACTRUU Index | INDEX_MARKET_VALUE,US Corporate IG index market value,Market value,USD mn,Weekly + month-end,,Index market value in USD millions
+Credit,LF98TRUU Index | YIELD_TO_WORST,US Corporate HY index yield to worst,Credit yield,%,Weekly + month-end,,All-in yield; compare to UST 10Y
+Credit,IBOXUMAE Curncy,Markit CDX North America IG 5Y spread,CDS index,bp,Weekly + month-end,,"Markit CDX North America Investment Grade, 5Y on-the-run, spread in bp"
+Credit,IBOXHYSE Curncy,Markit CDX North America HY 5Y spread,CDS index,bp,Weekly + month-end,,"Markit CDX North America High Yield, 5Y on-the-run, spread in bp"
+Credit,I28804 Index,Bloomberg index I28804,Credit total return index,index points,Weekly + month-end,,Exported for reference; not used by the dashboard
+Credit,G0Q1 Index,ICE BofA index G0Q1,UST total return index,index points,Weekly + month-end,,Exported for reference; not used by the dashboard
+Credit,G0Q2 Index,ICE BofA index G0Q2,UST total return index,index points,Weekly + month-end,,Exported for reference; not used by the dashboard
+Credit,G0Q3 Index,ICE BofA index G0Q3,UST total return index,index points,Weekly + month-end,,Exported for reference; not used by the dashboard
+Credit,G0Q4 Index,ICE BofA index G0Q4,UST total return index,index points,Weekly + month-end,,Exported for reference; not used by the dashboard
+Macro,CPI YOY Index,US CPI (YoY),Inflation,%,Monthly (reference month-end),,Dated at end of reference month; released mid following month
+Macro,CPI XYOY Index,US core CPI (YoY),Inflation,%,Monthly (reference month-end),,Dated at end of reference month
+Macro,PCE DEFY Index,US PCE deflator (YoY),Inflation,%,Monthly (reference month-end),,Dated at end of reference month
+Macro,PCE CYOY Index,US core PCE deflator (YoY),Inflation,%,Monthly (reference month-end),,Dated at end of reference month
+Macro,MPMIUSMA Index,S&P Global US manufacturing PMI,Activity survey (PMI),index (50 = neutral),Monthly (reference month-end),,Starts Nov-2023 in this export
+Macro,MPMIUSSA Index,S&P Global US services PMI,Activity survey (PMI),index (50 = neutral),Monthly (reference month-end),,Starts Nov-2023 in this export
+Macro,NAPMPMI Index,ISM manufacturing PMI,Activity survey (PMI),index (50 = neutral),Monthly (reference month-end),,
+Macro,NAPMNMI Index,ISM services PMI,Activity survey (PMI),index (50 = neutral),Monthly (reference month-end),,
+Macro,GDP CQOQ Index,US real GDP (QoQ annualised),Growth,%,Quarterly (quarter-end),,Quarterly; dated at quarter-end
+Macro,NFP TCH Index,US nonfarm payrolls (monthly change),Labour market,thousands,Monthly (reference month-end),,
+Macro,USURTOT Index,US unemployment rate,Labour market,%,Monthly (reference month-end),,
+Macro,AHE YOY% Index,US average hourly earnings (YoY),Wages,%,Monthly (reference month-end),,
+Macro,INJCJC Index,US initial jobless claims,Labour market,thousands,Monthly (reference month-end),,Weekly release sampled at month-end
+Macro,INJCSP Index,US continuing jobless claims,Labour market,thousands,Monthly (reference month-end),,"US continuing jobless claims, thousands"
+Macro,JOLTTOTL Index,US JOLTS job openings,Labour market,thousands,Monthly (reference month-end),,Released with a two-month lag
+Cross-Assets,MOVE Index,ICE BofA MOVE index (Treasury implied volatility),Volatility,index points,Weekly + month-end,,
+Cross-Assets,VIX Index,CBOE VIX (S&P 500 implied volatility),Volatility,index points,Weekly + month-end,,
+Cross-Assets,DXY Curncy,US dollar index (DXY),FX,index points,Weekly + month-end,,
+Cross-Assets,EURUSD Curncy,EUR/USD spot,FX,USD per EUR,Weekly + month-end,,
+Cross-Assets,USDJPY Curncy,USD/JPY spot,FX,JPY per USD,Weekly + month-end,,
+Cross-Assets,GBPUSD Curncy,GBP/USD spot,FX,USD per GBP,Weekly + month-end,,
+Cross-Assets,CO1 Comdty,Brent crude oil (front-month future),Commodity,USD/bbl,Weekly + month-end,,
+Cross-Assets,CL1 Comdty,WTI crude oil (front-month future),Commodity,USD/bbl,Weekly + month-end,,
+Cross-Assets,NG1 Comdty,Henry Hub natural gas (front-month future),Commodity,USD/MMBtu,Weekly + month-end,,
+Cross-Assets,SPX Index,S&P 500 index,Equity index,index points,Weekly + month-end,,
+Cross-Assets,NDX Index,Nasdaq 100 index,Equity index,index points,Weekly + month-end,,
+Cross-Assets,CCMP Index,Nasdaq Composite index,Equity index,index points,Weekly + month-end,,
+Cross-Assets,XAU Curncy,Gold spot,Commodity,USD/oz,Weekly + month-end,,
+Cross-Assets,HG1 Comdty,Copper (front-month future),Commodity,USc/lb,Weekly + month-end,,
+Cross-Assets,GSUSFCI Index,Goldman Sachs US financial conditions index,Financial conditions,index (100 = average),Weekly + month-end,,Above 100 = tighter conditions
+Cross-Assets,GTDEM10Y Govt | YLD_YTM_MID,Germany 10Y government bond yield,Global government yield,%,Weekly + month-end,,
+Cross-Assets,GTJPY10Y Govt | YLD_YTM_MID,Japan 10Y government bond yield,Global government yield,%,Weekly + month-end,,
+Cross-Assets,GTGBP10Y Govt | YLD_YTM_MID,UK 10Y government bond yield,Global government yield,%,Weekly + month-end,,
+Cross-Assets,GTDEM2Y Govt | YLD_YTM_MID,Germany 2Y government bond yield,Global government yield,%,Weekly + month-end,,
+Cross-Assets,GTJPY2Y Govt | YLD_YTM_MID,Japan 2Y government bond yield,Global government yield,%,Weekly + month-end,,
+Cross-Assets,GTGBP2Y Govt | YLD_YTM_MID,UK 2Y government bond yield,Global government yield,%,Weekly + month-end,,
+Synthetic CDS,CT355268 MSG1 Curncy,AMD 5Y CDS,Single-name CDS,bp,Monthly (month-end),Information Technology,
+Synthetic CDS,CY179834 MSG1 Curncy,Apple 5Y CDS,Single-name CDS,bp,Monthly (month-end),Information Technology,
+Synthetic CDS,CIBM1U5 MSG1 Curncy,IBM 5Y CDS,Single-name CDS,bp,Monthly (month-end),Information Technology,
+Synthetic CDS,CCVX1U5 MSG1 Curncy,Chevron 5Y CDS,Single-name CDS,bp,Monthly (month-end),Energy,
+Synthetic CDS,CAEP1U5 MSG1 Curncy,American Electric Power 5Y CDS,Single-name CDS,bp,Monthly (month-end),Utilities,
+Synthetic CDS,CNUE1U5 MSG1 Curncy,Nucor 5Y CDS,Single-name CDS,bp,Monthly (month-end),Materials,
+Synthetic CDS,CY084531 MSG1 Curncy,Duke Energy 5Y CDS,Single-name CDS,bp,Monthly (month-end),Utilities,
+Synthetic CDS,CSO1U5 MSG1 Curncy,Southern Co. 5Y CDS,Single-name CDS,bp,Monthly (month-end),Utilities,
+Synthetic CDS,CFPL1U5 MSG1 Curncy,NextEra Energy Capital 5Y CDS,Single-name CDS,bp,Monthly (month-end),Utilities,
+Synthetic CDS,CUTX1U5 MSG1 Curncy,RTX 5Y CDS,Single-name CDS,bp,Monthly (month-end),Industrials,
+Synthetic CDS,CUNP1U5 MSG1 Curncy,Union Pacific 5Y CDS,Single-name CDS,bp,Monthly (month-end),Industrials,
+Synthetic CDS,CCAT1U5 MSG1 Curncy,Caterpillar 5Y CDS,Single-name CDS,bp,Monthly (month-end),Industrials,
+Synthetic CDS,CEMN1U5 MSG1 Curncy,Eastman Chemical 5Y CDS,Single-name CDS,bp,Monthly (month-end),Materials,
+Synthetic CDS,CX355476 MSG1 Curncy,Single-name 5Y CDS (CX355476),Single-name CDS,bp,Monthly (month-end),Not classified,Single-name 5Y CDS; issuer CDS module to come
+Synthetic CDS,CIP1U5 MSG1 Curncy,International Paper 5Y CDS,Single-name CDS,bp,Monthly (month-end),Materials,
+Synthetic CDS,CPLD1U5 MSG1 Curncy,Prologis 5Y CDS,Single-name CDS,bp,Monthly (month-end),Real Estate,
+Synthetic CDS,CSPG1U5 MSG1 Curncy,Simon Property Group 5Y CDS,Single-name CDS,bp,Monthly (month-end),Real Estate,
+Synthetic CDS,CT368896 MSG1 Curncy,Host Hotels & Resorts 5Y CDS,Single-name CDS,bp,Monthly (month-end),Real Estate,
+Synthetic CDS,CWMT1U5 MSG1 Curncy,Walmart 5Y CDS,Single-name CDS,bp,Monthly (month-end),Consumer Staples,
+Synthetic CDS,CPG1U5 MSG1 Curncy,Procter & Gamble 5Y CDS,Single-name CDS,bp,Monthly (month-end),Consumer Staples,
+Synthetic CDS,CKFT1U5 MSG1 Curncy,Mondelez 5Y CDS,Single-name CDS,bp,Monthly (month-end),Consumer Staples,
+Synthetic CDS,CJPM1U5 MSG1 Curncy,JPMorgan Chase 5Y CDS,Single-name CDS,bp,Monthly (month-end),Financials,
+Synthetic CDS,CBAC1U5 MSG1 Curncy,Bank of America 5Y CDS,Single-name CDS,bp,Monthly (month-end),Financials,
+Synthetic CDS,CWFC1U5 MSG1 Curncy,Wells Fargo 5Y CDS,Single-name CDS,bp,Monthly (month-end),Financials,
+Synthetic CDS,CSBC1U5 MSG1 Curncy,AT&T 5Y CDS,Single-name CDS,bp,Monthly (month-end),Communication Services,
+Synthetic CDS,CVZGF1U5 MSG1 Curncy,Verizon 5Y CDS,Single-name CDS,bp,Monthly (month-end),Communication Services,
+Synthetic CDS,CY316690 MSG1 Curncy,T-Mobile USA 5Y CDS,Single-name CDS,bp,Monthly (month-end),Communication Services,
+Synthetic CDS,CBMY1U5 MSG1 Curncy,Bristol-Myers Squibb 5Y CDS,Single-name CDS,bp,Monthly (month-end),Health Care,
+Synthetic CDS,CT350857 MSG1 Curncy,UnitedHealth Group 5Y CDS,Single-name CDS,bp,Monthly (month-end),Health Care,
+Synthetic CDS,CPFE1U5 MSG1 Curncy,Pfizer 5Y CDS,Single-name CDS,bp,Monthly (month-end),Health Care,
+Synthetic CDS,CHD1U5 MSG1 Curncy,Home Depot 5Y CDS,Single-name CDS,bp,Monthly (month-end),Consumer Discretionary,
+Synthetic CDS,CY075977 MSG1 Curncy,General Motors 5Y CDS,Single-name CDS,bp,Monthly (month-end),Consumer Discretionary,
+Synthetic CDS,LOW CDS USD SR 5Y D14 Corp,Lowe's 5Y CDS (senior USD),Single-name CDS,bp,Monthly (month-end),Consumer Discretionary,

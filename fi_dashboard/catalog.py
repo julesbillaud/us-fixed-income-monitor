@@ -1,7 +1,7 @@
 """
 Series catalog: every series the dashboard can show, with its display rules.
 
-Names, families, units, frequency and confirmation status come from input/series_dictionary.csv
+Names, families, units and frequency come from input/series_dictionary.csv
 (the same file that writes row 1 of the Bloomberg workbook). This module adds what the screen
 needs on top: a short key, a short label, the number format, the unit of a change and the colour
 rule. Derived metrics are declared here with their formula; data.py computes them.
@@ -37,7 +37,6 @@ class Series:
     family: str = ""
     unit: str = ""
     name: str = ""
-    status: str = "confirmed"
     note: str = ""
     inputs: tuple = field(default_factory=tuple)
 
@@ -169,13 +168,12 @@ def _build() -> dict[str, Series]:
     for key, label, ticker, fmt, chg, sign, freq in _RAW:
         m = d[ticker]
         out[key] = Series(key, label, ticker, fmt, chg, sign, freq, family=m["family"], unit=m["unit"],
-                          name=m["name"], status=m["status"], note=m["note"])
+                          name=m["name"], note=m["note"])
     for key, label, fmt, chg, sign, formula, inputs in _DERIVED:
         freq = "M" if any(out[i].freq == "M" for i in inputs) else "W"
-        to_confirm = any(out[i].status == "to confirm" for i in inputs)
         out[key] = Series(key, label, "", fmt, chg, sign, freq, formula=formula, family="Derived",
                           unit={"bp": "bp", "pct": "%", "ratio": "x"}.get(fmt, "index"), name=label,
-                          status="to confirm" if to_confirm else "confirmed", inputs=inputs)
+                          inputs=inputs)
     return out
 
 

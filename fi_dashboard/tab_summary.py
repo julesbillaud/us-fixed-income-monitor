@@ -27,7 +27,7 @@ MACRO = ["cpi", "core_cpi", "core_pce", "ahe", "unemp", "nfp", "claims_init", "i
 
 NOT_AVAILABLE = [
     "Bloomberg generic on-the-run yields (GT2-GT30): curve and decomposition use Fed H.15 constant maturity only.",
-    "Real-yield curve beyond 20Y (no 30Y TIPS); 20Y TIPS ticker to confirm.",
+    "Real-yield curve beyond 20Y (no 30Y TIPS in the export).",
     "Cash credit OAS and official excess returns: IG/HY relative performance is synthetic (index ratio).",
     "OIS beyond 1Y and fed funds futures: no market-implied path for 2027-2028.",
     "ABS index, S&P sector P/E, GS financial conditions outside the US (not in this export).",

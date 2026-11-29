@@ -6,7 +6,7 @@ made directly in the sheet XML, so everything else in the file (data, tickers, s
 Bloomberg add-in pane) is left byte-for-byte untouched. A timestamped backup is written to
 ../old/ before any change.
 
-Label written in row 1:  "<name> [<family>, <unit>(, <GICS sector>)]" + " (TO CONFIRM)" if needed
+Label written in row 1:  "<name> [<family>, <unit>(, <GICS sector>)]"
 
     python scripts/update_excel_labels.py                      # ../Data Dashboard.xlsx
     python scripts/update_excel_labels.py "path/to/export.xlsx"
@@ -34,7 +34,7 @@ DICTIONARY = ROOT / "input" / "series_dictionary.csv"
 def label(row: dict) -> str:
     parts = [row["family"], row["unit"]] + ([row["sector"]] if row["sector"] else [])
     text = f"{row['name']} [{', '.join(parts)}]"
-    return text + (" (TO CONFIRM)" if row["status"] == "to confirm" else "")
+    return text
 
 
 def sheet_files(z: zipfile.ZipFile) -> dict[str, str]:

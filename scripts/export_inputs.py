@@ -20,7 +20,7 @@ Cleaning rules (deliberately minimal):
     is not a time series of the weekly grid: it is exported to its own CSV.
 
 input/series_dictionary.csv (hand-maintained: readable name, family, unit, frequency, GICS sector,
-status, note) is merged with the measured coverage into series_catalog.csv. The same dictionary
+note) is merged with the measured coverage into series_catalog.csv. The same dictionary
 writes row 1 of the workbook (scripts/update_excel_labels.py) and drives the dashboard.
 
 Usage:
@@ -51,7 +51,7 @@ SHEETS = {                      # Excel sheet -> CSV file
 }
 CAPEX_TITLE = "Hyperscalers capex projections (GS), USD trillions"
 
-DICTIONARY = OUT / "series_dictionary.csv"   # name, family, unit, frequency, sector, status, note
+DICTIONARY = OUT / "series_dictionary.csv"   # name, family, unit, frequency, sector, note
 
 
 def _dictionary() -> dict:
@@ -108,7 +108,6 @@ def export_sheet(ws, csv_name: str, catalog: list[dict], dictionary: dict) -> No
             "family": meta.get("family", ""),
             "unit": meta.get("unit", ""),
             "sector": meta.get("sector", ""),
-            "status": meta.get("status", "not in dictionary"),
             "description_row1": desc[j] or "",
             "frequency": meta.get("frequency") or _frequency(dates),
             "first_date": valid[0][0].strftime("%Y-%m-%d") if valid else "",
@@ -161,8 +160,7 @@ def main(xlsx: Path) -> None:
         w.writeheader()
         w.writerows(catalog)
     print(f"series_catalog.csv: {len(catalog)} series, "
-          f"{sum(c['status'] == 'to confirm' for c in catalog)} to confirm, "
-          f"{sum(c['status'] == 'not in dictionary' for c in catalog)} missing from the dictionary")
+          f"{sum(not c['name'] for c in catalog)} missing from the dictionary")
 
 
 if __name__ == "__main__":

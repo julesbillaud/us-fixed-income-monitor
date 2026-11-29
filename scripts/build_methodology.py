@@ -53,7 +53,7 @@ FMT = {"pct": "4.95%", "bp": "386 bp", "num2": "6,910.39", "num4": "1.0968", "nu
 CHG = {"bp_from_pct": "bp = (new - old) x 100", "bp": "bp = new - old", "pct": "% = new / old - 1",
        "pts": "points = new - old", "pp": "percentage points = new - old", "k": "thousands = new - old",
        "abs": "new - old"}
-COLOUR = {1: "red if up", -1: "red if down", 0: "neutral (blue)"}
+COLOUR = {1: "red if up", -1: "red if down", 0: "neutral (grey)"}
 
 
 def main() -> None:
@@ -66,9 +66,9 @@ def main() -> None:
                     "rates, Fed pricing, credit, macro and cross-asset drivers."],
         ["Data", "Bloomberg data copied into 'Data Dashboard.xlsx' (5 sheets), exported to input/*.csv with the same "
                  "layout: row 1 = description, row 2 = ticker | field, data from row 3."],
-        ["Series dictionary", "input/series_dictionary.csv: readable name, family, unit, frequency, GICS sector, "
-                              "status (confirmed / to confirm) and note for every ticker. It writes row 1 of the "
-                              "workbook and drives every label, unit and warning on screen."],
+        ["Series dictionary", "input/series_dictionary.csv: readable name, family, unit, frequency, GICS sector "
+                              "and note for every ticker. It writes row 1 of the "
+                              "workbook and drives every label and unit on screen."],
         ["Header", "Start date and end date (year, then month, then Friday close). Every chart window runs from "
                    "the start to the end date; tiles show the level on the end date and the change since the start "
                    "date; the start date is the base-100 date and the comparison curve."],
@@ -91,7 +91,7 @@ def main() -> None:
     ], [24, 130])
 
     sheet(wb, "Pipeline", "Step-by-step pipeline", ["Step", "File", "What it does"], [
-        [1, "input/series_dictionary.csv", "Hand-maintained dictionary: name, family, unit, frequency, sector, status, note."],
+        [1, "input/series_dictionary.csv", "Hand-maintained dictionary: name, family, unit, frequency, sector, note."],
         [2, "scripts/update_excel_labels.py", "Writes row 1 of the workbook from the dictionary (row-1 cells only, "
                                               "edited in the XML; data untouched; timestamped backup in ../old)."],
         [3, "scripts/export_inputs.py", "Exports the 5 sheets to input/*.csv (same layout), the GS capex side table "
@@ -100,7 +100,7 @@ def main() -> None:
         [5, "fi_dashboard/data.py", "Loads the CSVs, computes derived metrics, builds the weekly / month-end grids."],
         [6, "fi_dashboard/analytics.py", "Changes over horizons, volatility scaling, percentiles, rebasing, "
                                          "drawdown, rolling beta / correlation, curve-move labels."],
-        [7, "fi_dashboard/charts.py", "Chart helpers that refuse to mix units on one axis; source and warning notes."],
+        [7, "fi_dashboard/charts.py", "Chart helpers that refuse to mix units on one axis."],
         [8, "fi_dashboard/tab_*.py, components.py, theme.py, app.py", "Screens, tiles, heatmap, header controls."],
     ], [7, 40, 110])
 
@@ -108,12 +108,12 @@ def main() -> None:
     for s in CATALOG.values():
         c = cov.loc[s.ticker] if s.ticker in cov.index else None
         rows.append([s.key, s.label, s.source, s.name, s.family, s.unit, "Monthly" if s.freq == "M" else
-                     "Weekly + month-end", FMT[s.level_fmt], CHG[s.change], COLOUR[s.sign], s.status,
+                     "Weekly + month-end", FMT[s.level_fmt], CHG[s.change], COLOUR[s.sign],
                      None if c is None else c["first_date"], None if c is None else c["last_date"], s.note])
     sheet(wb, "Series", "Every series used by the dashboard",
           ["Key", "Label", "Ticker | field or formula", "Name", "Family", "Unit", "Frequency", "Level format",
-           "Change unit", "Colour", "Status", "First date", "Last date", "Note"], rows,
-          [13, 24, 34, 40, 22, 14, 18, 12, 26, 14, 12, 12, 12, 50])
+           "Change unit", "Colour", "First date", "Last date", "Note"], rows,
+          [13, 24, 34, 40, 22, 14, 18, 12, 26, 14, 12, 12, 50])
 
     sheet(wb, "Calculations", "Calculation rules", ["Rule", "Definition"], [
         ["Observation grid", "Friday closes; a Friday identical to the previous one on every series (exchange holiday) "
@@ -140,9 +140,6 @@ def main() -> None:
         ["Return vs volatility", "Total return over the window and annualised std of returns between observations."],
     ], [26, 130])
 
-    pending = [[s.label, s.source, s.note] for s in CATALOG.values() if s.status == "to confirm" and s.ticker]
-    sheet(wb, "To_confirm", "Series to double-check on Bloomberg",
-          ["Series", "Ticker | field", "Why"], pending, [28, 40, 110])
     sheet(wb, "Not_available", "Comparisons not possible with the current export", ["Item"],
           [[t] for t in NOT_AVAILABLE], [140])
     wb.save(OUT)
