@@ -69,16 +69,20 @@ def main() -> None:
         ["Series dictionary", "input/series_dictionary.csv: readable name, family, unit, frequency, GICS sector, "
                               "status (confirmed / to confirm) and note for every ticker. It writes row 1 of the "
                               "workbook and drives every label, unit and warning on screen."],
-        ["Tab 1 - Summary", "Key levels; change heatmap (since reference date, 1W, 1M, 3M, YTD, 1Y) with 3-year "
-                            "percentile; biggest moves in volatility units; macro snapshot; data dictionary."],
-        ["Tab 2 - Rates", "Curve & Fed (H.15 curve on a proportional maturity axis, key yields, slopes, policy "
-                          "corridor, OIS strip, Fed priced); 10Y & inflation (nominal = real + breakeven, volatility "
-                          "of each component, synthetic vs market breakeven, expectations vs realised inflation, oil "
-                          "vs breakevens); Carry & duration (UST buckets base 100, return vs vol, drawdown); "
-                          "Volatility & global (MOVE, VIX, global 10Y/2Y, UST-Bund, DXY); Macro drivers."],
-        ["Tab 3 - Credit", "Spreads (CDX IG and HY in bp and base 100, HY/IG ratio, HY beta to IG); Yields & carry "
-                           "(YTW vs 10Y, yield pickup, spread duration); Performance (segments base 100, synthetic "
-                           "relative performance); Risk appetite (CDX HY vs VIX and financial conditions); AI capex."],
+        ["Header", "Start date and end date (year, then month, then Friday close). Every chart window runs from "
+                   "the start to the end date; tiles show the level on the end date and the change since the start "
+                   "date; the start date is the base-100 date and the comparison curve."],
+        ["Tab 1 - Summary", "Key levels; US macro snapshot; market-moves heatmap (1W, 1M, 3M, YTD, 1Y back from the "
+                            "end date) with 3-year percentile; data dictionary."],
+        ["Tab 2 - Macro", "Labour market (payrolls, unemployment, initial and continuing claims, 2x2), activity "
+                          "surveys, wages vs CPI, GDP."],
+        ["Tab 3 - Rates", "Curve & Fed (H.15 curve and change bars, key yields incl. TIPS and other countries, "
+                          "slopes incl. 2s5s and TIPS slopes, Fed upper bound and SOFR, SOFR OIS by tenor); "
+                          "Inflation (one chart: breakevens, inflation swaps, CPI/PCE, TIPS, nominal yields, energy "
+                          "in its own USD panel); Carry & duration (UST buckets)."],
+        ["Tab 4 - Credit", "Spreads (CDX IG and HY with period averages, HY vs IG changes, HY/IG ratio, index spread "
+                           "to UST 10Y); Performance (selectable total-return indices, base 100 and period return "
+                           "bars); AI capex (Goldman Sachs projections)."],
         ["Comparability rule", "Only series of the same nature and unit share an axis (enforced in code). Otherwise "
                                "separate panels, or rebasing to 100 on the same date."],
         ["How to run", "pip install -r requirements.txt ; streamlit run app.py"],
@@ -112,18 +116,19 @@ def main() -> None:
           [13, 24, 34, 40, 22, 14, 18, 12, 26, 14, 12, 12, 12, 50])
 
     sheet(wb, "Calculations", "Calculation rules", ["Rule", "Definition"], [
-        ["Observation grid", "Weekly = Friday closes; a Friday identical to the previous one on every series "
-                             "(exchange holiday) is removed so it is not counted as a zero change. Month-end = last "
-                             "calendar day of the month (weekend month-ends carry the Friday close). Never mixed."],
-        ["Reference date", "Chosen in the header (preset period or custom date). It is the comparison curve, the "
-                           "base-100 date and the start of every chart window."],
+        ["Observation grid", "Friday closes; a Friday identical to the previous one on every series (exchange holiday) "
+                             "is removed so it is not counted as a zero change."],
+        ["Start / end dates", "Chosen in the header. Start = comparison curve, base-100 date, first observation of every "
+                              "chart and base of tile changes. End = last observation used; heatmap horizons are "
+                              "measured back from it."],
         ["Changes", f"Base = last valid observation on or before the horizon target, within a tolerance "
                     f"({an.TOLERANCE_DAYS}); otherwise N/A. Units: yields bp, spreads bp, prices %, vol points, "
                     "macro pp, payrolls/claims thousands."],
         ["Move score", f"change / (daily vol x sqrt(business days)); daily vol = std of observation-to-observation "
                        f"changes over the past year / sqrt(median business days between observations); needs at "
                        f"least {an.MIN_CHANGES_FOR_VOL} changes. Heatmap colour saturates at {an.SCORE_CAP} sd."],
-        ["3Y percentile", "Share of observations over the past 3 years at or below the current level."],
+        ["3Y percentile", "Share of the weekly observations of the past 3 years (end date included) at or below the "
+                          "level on the end date; N/A with fewer than 20 observations."],
         ["Rebase", "100 x level / level on the reference date; all series of a chart rebased on the same date."],
         ["Curve-move label", f"From the 2Y and 10Y changes: parallel if |slope change| < {an.SLOPE_THRESHOLD_BP:.0f} bp; "
                              "twist if the legs move in opposite directions; otherwise bull/bear steepening/flattening."],
@@ -131,7 +136,8 @@ def main() -> None:
                               "residual reflects different instruments (constant maturity vs TIPS generic)."],
         ["Synthetic relative performance", "100 x credit TR index / Treasury TR index of similar duration (IG vs "
                                            "LUATTRUU, HY vs LT02TRUU 3-5Y). Not an excess return."],
-        ["Yield pickup", "Index YTW minus the H.15 10Y, in bp. Not an OAS."],
+        ["Spread to UST 10Y", "Index yield to worst minus the H.15 10Y, in bp. Treasuries are not callable, so their "
+                              "yield to maturity equals their yield to worst. Not an OAS: maturities not matched."],
         ["Beta / correlation", "OLS / Pearson on observation-to-observation changes; rolling versions over 26 observations."],
         ["Return vs volatility", "Total return over the window and annualised std of returns between observations."],
     ], [26, 130])

@@ -1,21 +1,19 @@
-"""Tab 1 - Summary: key levels, change heatmap, biggest moves, macro snapshot, data dictionary."""
+"""Tab 1 - Summary: key levels, macro snapshot, change heatmap, data dictionary."""
 
 from __future__ import annotations
 
 import html
 
 import pandas as pd
-import plotly.graph_objects as go
 import streamlit as st
 
 from . import analytics as an
 from .catalog import CATALOG
-from .charts import method_note, question, render, section
+from .charts import method_note, section
 from .components import heatmap_html, render_tiles, series_tile
 from .formatting import NA, change_rgb, fmt_change, fmt_level, rgb_hex
-from .theme import CONTEXT, style_figure
 
-TILES = ["fed12m", "ust2y", "ust10y", "s2s10s", "cdx_ig", "cdx_hy", "ig_ytw", "hy_ytw"]
+TILES = ["fed12m", "ust2y", "ust10y", "s2s10s", "cdx_ig", "cdx_hy", "ig_pickup", "hy_pickup", "ig_ytw", "hy_ytw"]
 HEATMAP = {
     "Rates": ["ust2y", "ust5y", "ust10y", "ust30y", "s2s10s", "s5s30s", "real10y", "be10y", "infl5y5y"],
     "Fed & money markets": ["fed12m", "ois1y", "sofr", "effr"],
@@ -34,33 +32,9 @@ NOT_AVAILABLE = [
     "ABS index, S&P sector P/E, GS financial conditions outside the US (not in this export).",
     "Release dates and consensus for macro data: no surprise index; macro is dated at the reference month.",
     "Issuer ratings: single-name CDS can be grouped by sector only (CDS tab to come).",
+    "Credit index OAS: the spread to UST 10Y uses index yield to worst vs the H.15 10Y (maturities not matched).",
     "Free cash flow, WACC and ROIC by issuer for the AI theme.",
-    "Unconfirmed indices excluded from comparisons: LT08, LT12, LD08, I28804, G0Q1-G0Q4.",
 ]
-
-
-def _biggest_moves(df: pd.DataFrame, asof: pd.Timestamp, start: pd.Timestamp, n: int = 12) -> go.Figure | None:
-    rows = []
-    for k in [k for keys in HEATMAP.values() for k in keys]:
-        chg = an.change_since(df[k], asof, start, k)
-        score = an.move_score(chg, df[k], asof, k)
-        if score is not None:
-            rows.append((k, score, chg.value))
-    if not rows:
-        return None
-    rows = sorted(rows, key=lambda r: abs(r[1]), reverse=True)[:n][::-1]
-    fig = go.Figure(go.Bar(
-        y=[CATALOG[k].label for k, _, _ in rows], x=[s for _, s, _ in rows], orientation="h",
-        marker=dict(color=[rgb_hex(change_rgb(k, v) or (181, 167, 146)) for k, _, v in rows], line=dict(width=0)),
-        text=[fmt_change(k, v) for k, _, v in rows], textposition="outside", cliponaxis=False,
-        hovertemplate="%{y}: %{text} = %{x:+.1f} sd<extra></extra>"))
-    lim = max(abs(s) for _, s, _ in rows) * 1.35
-    style_figure(fig, height=34 * len(rows) + 80)
-    fig.update_layout(hovermode="closest", bargap=0.35)
-    fig.update_xaxes(range=[-lim, lim], title=dict(text="standard deviations (1Y realised vol, scaled to the period)",
-                                                   font=dict(color="#7A6A58", size=11)),
-                     zeroline=True, zerolinecolor=CONTEXT, showgrid=True, gridcolor="#E6DDCD")
-    return fig
 
 
 def _macro_table(macro: pd.DataFrame, asof: pd.Timestamp) -> str:
@@ -85,43 +59,29 @@ def _macro_table(macro: pd.DataFrame, asof: pd.Timestamp) -> str:
     return "".join(out)
 
 
-def render_tab(data: dict, df: pd.DataFrame, asof: pd.Timestamp, start: pd.Timestamp) -> None:
+def render_tab(data: dict, df: pd.DataFrame, end: pd.Timestamp, start: pd.Timestamp) -> None:
     section("Key levels")
-    method_note("Level on the as-of date, change versus the previous observation and since the reference date. "
-                "Red = adverse for a long-duration / long-credit investor (higher yields, wider spreads, more "
-                "tightening priced).")
-    render_tiles([series_tile(k, df, asof, start) for k in TILES])
+    method_note(f"Level on {end:%d %b %Y}; change from {start:%d %b %Y} to {end:%d %b %Y}. Red = adverse for a "
+                "long-duration / long-credit investor (higher yields, wider spreads, more tightening priced). "
+                "Spread to UST 10Y = index yield to worst minus the H.15 10Y yield: not an OAS.")
+    render_tiles([series_tile(k, df, end, start) for k in TILES])
 
-    section("Market moves")
-    method_note("Each row keeps its own unit (bp for yields and spreads, % for prices and total-return indices, "
-                "points for volatility). Colour intensity = move divided by the series' own 1Y realised volatility "
-                "over the same horizon, saturated at 2.5 sd. 3Y pctile = where today's level sits in its 3-year "
-                "range. Hover a cell for the score.")
-    st.markdown(heatmap_html(HEATMAP, df, asof, start), unsafe_allow_html=True)
+    section("US macro snapshot")
+    st.markdown(_macro_table(data["macro"], end), unsafe_allow_html=True)
+    method_note("Monthly data dated at the end of the reference month (released in the following weeks); "
+                "GDP is quarterly. Change = latest minus previous release, in percentage points (pp) or "
+                "thousands (k).")
 
-    left, right = st.columns([1.1, 1])
-    with left:
-        section(f"Biggest moves since {start:%d %b %Y}")
-        question("Which markets moved most relative to their usual volatility?")
-        fig = _biggest_moves(df, asof, start)
-        if fig is None:
-            st.info("Not enough history to measure volatility.")
-        else:
-            render(fig, "sum_moves")
-            method_note("Moves are made comparable by dividing each change by that series' own volatility "
-                        "(unitless). Labels show the actual move in the series' unit.")
-    with right:
-        section("US macro snapshot")
-        question("Where do inflation, labour and activity stand?")
-        st.markdown(_macro_table(data["macro"], asof), unsafe_allow_html=True)
-        method_note("Monthly data dated at the end of the reference month (released in the following weeks); "
-                    "GDP is quarterly. Change = latest minus previous release, in percentage points (pp) or "
-                    "thousands (k).")
+    section(f"Market moves to {end:%d %b %Y}")
+    method_note("Horizons measured back from the end date. Each row keeps its own unit (bp for yields and spreads, "
+                "% for prices and total-return indices, points for volatility). Colour intensity = move divided by "
+                "the series' own 1Y realised volatility over the same horizon, saturated at 2.5 sd. 3Y pctile = "
+                "share of the weekly observations of the past 3 years at or below today's level.")
+    st.markdown(heatmap_html(HEATMAP, df, end), unsafe_allow_html=True)
 
-    with st.expander("Data dictionary, series to confirm and data not available"):
-        cat = data["catalog_csv"][["bloomberg_ticker", "name", "family", "unit", "frequency", "sector", "status",
+    with st.expander("Data dictionary and data not available"):
+        cat = data["catalog_csv"][["bloomberg_ticker", "name", "family", "unit", "frequency", "sector",
                                    "first_date", "last_date", "observations", "note"]]
-        only = st.toggle("Show only series to confirm", value=False, key="sum_dict_only")
-        st.dataframe(cat[cat.status == "to confirm"] if only else cat, use_container_width=True, hide_index=True)
+        st.dataframe(cat, use_container_width=True, hide_index=True)
         st.markdown("**Not compared for lack of data**")
         st.markdown("\n".join(f"- {t}" for t in NOT_AVAILABLE))

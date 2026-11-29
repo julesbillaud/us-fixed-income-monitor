@@ -42,7 +42,7 @@ Each CSV keeps the workbook layout: row 1 = description, row 2 = Bloomberg ticke
 | `analytics.py` | Changes, volatility-scaled move scores, percentiles, rebasing, drawdown, rolling beta, curve labels |
 | `charts.py` | Chart helpers that refuse to put different units on one axis; source and "to confirm" notes |
 | `components.py` | KPI tiles and the change heatmap |
-| `tab_summary.py`, `tab_rates.py`, `tab_credit.py` | The three tabs |
+| `tab_summary.py`, `tab_macro.py`, `tab_rates.py`, `tab_credit.py` | The four tabs |
 | `theme.py` | Beige / brown visual identity and validated colour palettes |
 
 ## Rules
@@ -54,5 +54,5 @@ Each CSV keeps the workbook layout: row 1 = description, row 2 = Bloomberg ticke
 5. Series still to be confirmed on Bloomberg are flagged on screen.
 6. No interpolation, no fill: missing data is N/A.
 
-Header controls: observation grid (weekly / month-end), as-of date, period or custom reference date, and a
+Header controls: start date and end date (year, then month, then Friday close), and a
 "Show tickers & methodology" toggle that prints sources and method notes in light grey.

@@ -1,7 +1,9 @@
-"""KPI tiles and the change heatmap (HTML, so every cell keeps its own unit)."""
+"""KPI tiles, the change heatmap (HTML, so every cell keeps its own unit) and the input widgets
+shared by every tab (start / end date pickers, series pickers grouped by family)."""
 
 from __future__ import annotations
 
+import calendar
 import html
 
 import pandas as pd
@@ -12,39 +14,51 @@ from .catalog import CATALOG
 from .charts import show_sources
 from .formatting import NA, change_rgb, fmt_change, fmt_level, rgb_hex
 
+TILES_PER_ROW = 5          # identical tile width on every tab
 
-def tile_html(label: str, level: str, chg: str, chg_color: str | None, source: str, help_text: str = "",
-              chg2: str = "", chg2_color: str | None = None, warn: bool = False) -> str:
-    src = f'<div class="tile-ticker">{html.escape(source)}</div>' if show_sources() else ""
-    warn_html = '<div class="tile-ticker" style="color:#8C5A2B">to confirm</div>' if warn else ""
-    chg2_html = (f'<div class="tile-change2" style="color:{chg2_color or "#7A6A58"}">{html.escape(chg2)}</div>'
-                 if chg2 else "")
+
+# --------------------------------------------------------------------------- #
+# Tiles                                                                         #
+# --------------------------------------------------------------------------- #
+def tile_html(label: str, level: str, chg: str, chg_color: str | None, since: str, source: str,
+              help_text: str = "") -> str:
+    src = f'<div class="tile-ticker" title="{html.escape(source)}">{html.escape(source)}</div>' if show_sources() else ""
     return (f'<div class="tile" title="{html.escape(help_text)}">'
             f'<div class="tile-label">{html.escape(label)}</div>'
             f'<div class="tile-level">{html.escape(level)}</div>'
             f'<div class="tile-change" style="color:{chg_color or "#7A6A58"}">{html.escape(chg)}</div>'
-            f"{chg2_html}{src}{warn_html}</div>")
+            f'<div class="tile-since">{html.escape(since)}</div>{src}</div>')
 
 
-def series_tile(key: str, df: pd.DataFrame, asof: pd.Timestamp, start: pd.Timestamp | None) -> str:
-    """Level, change vs the previous observation and change since the reference date."""
+def series_tile(key: str, df: pd.DataFrame, end: pd.Timestamp, start: pd.Timestamp) -> str:
+    """Level on the end date and change between the start and end dates.
+
+    Monthly series: level and change use the last release dated on or before each date."""
     s = CATALOG[key]
-    prev = an.change(df[key], asof, "prev", key)
-    rgb = change_rgb(key, prev.value)
-    txt = fmt_change(key, prev.value) + (f"  vs {prev.base_date:%d %b}" if prev.base_date is not None else "")
-    chg2, rgb2 = "", None
-    if start is not None and start < asof:
-        since = an.change_since(df[key], asof, start, key)
-        chg2, rgb2 = f"{fmt_change(key, since.value)}  since {start:%d %b %y}", change_rgb(key, since.value)
-    return tile_html(s.label, fmt_level(key, df[key].get(asof)), txt, rgb_hex(rgb) if rgb else None, s.source,
-                     s.name, chg2, rgb_hex(rgb2) if rgb2 else None, warn=s.status == "to confirm")
+    series = df[key].dropna()
+    e_d = series.index[series.index <= end].max() if (series.index <= end).any() else None
+    s_d = series.index[series.index <= start].max() if (series.index <= start).any() else None
+    level = NA if e_d is None or pd.isna(e_d) else fmt_level(key, series.loc[e_d])
+    chg = an.change_since(series, e_d, s_d, key) if e_d is not None and s_d is not None else an.NA_CHANGE
+    rgb = change_rgb(key, chg.value)
+    if s.freq == "M" and chg.value is not None:
+        since = f"{s_d:%b %y} to {e_d:%b %y} release"
+    else:
+        since = f"since {start:%d %b %Y}"
+    return tile_html(s.label, level, fmt_change(key, chg.value), rgb_hex(rgb) if rgb else None, since, s.source,
+                     s.name)
 
 
 def render_tiles(tiles: list[str]) -> None:
-    for col, t in zip(st.columns(len(tiles)), tiles):
-        col.markdown(t, unsafe_allow_html=True)
+    for i in range(0, len(tiles), TILES_PER_ROW):
+        row = tiles[i:i + TILES_PER_ROW]
+        for col, t in zip(st.columns(TILES_PER_ROW), row):
+            col.markdown(t, unsafe_allow_html=True)
 
 
+# --------------------------------------------------------------------------- #
+# Heatmap (horizons measured back from the end date only)                       #
+# --------------------------------------------------------------------------- #
 def _cell_style(key: str, value, score) -> str:
     rgb = change_rgb(key, value)
     if rgb is None or score is None:
@@ -54,9 +68,9 @@ def _cell_style(key: str, value, score) -> str:
     return f"background: rgba({rgb[0]},{rgb[1]},{rgb[2]},{alpha:.2f}); color:{text};"
 
 
-def heatmap_html(rows: dict[str, list[str]], df: pd.DataFrame, asof: pd.Timestamp, start: pd.Timestamp) -> str:
+def heatmap_html(rows: dict[str, list[str]], df: pd.DataFrame, end: pd.Timestamp) -> str:
     src = show_sources()
-    cols = [f"Since {start:%d %b %y}"] + an.HORIZONS
+    cols = an.HORIZONS
     head = "".join(f"<th>{h}</th>" for h in cols)
     out = ['<table class="hm"><thead><tr><th class="left">Indicator</th>'
            + ('<th class="left">Bloomberg source</th>' if src else "")
@@ -69,24 +83,88 @@ def heatmap_html(rows: dict[str, list[str]], df: pd.DataFrame, asof: pd.Timestam
             s, series = CATALOG[key], df[key]
             cells = []
             for h in cols:
-                chg = an.change_since(series, asof, start, key) if h.startswith("Since") else an.change(series, asof, h, key)
+                chg = an.change(series, end, h, key)
                 if chg.value is None:
                     cells.append(f'<td class="na">{NA}</td>')
                     continue
-                score = an.move_score(chg, series, asof, key)
+                score = an.move_score(chg, series, end, key)
                 tip = (f"{s.label} {h}: {fmt_change(key, chg.value)} since {chg.base_date:%d %b %Y}"
                        + (f" | {score:+.1f} sd move vs 1Y realised vol" if score is not None else ""))
                 style = _cell_style(key, chg.value, score)
                 cls = "" if style else ' class="flat"'
                 cells.append(f'<td{cls} style="{style}" title="{html.escape(tip)}">'
                              f"{fmt_change(key, chg.value)}</td>")
-            pct = an.percentile(series, asof)
+            pct = an.percentile(series, end)
             pct_txt = NA if pct is None else f"{pct:.0f}%"
-            warn = ' <span style="color:#8C5A2B" title="to confirm on Bloomberg">&#9888;</span>' \
-                if s.status == "to confirm" else ""
-            out.append(f'<tr><td class="name left" title="{html.escape(s.name)}">{html.escape(s.label)}{warn}</td>'
+            out.append(f'<tr><td class="name left" title="{html.escape(s.name)}">{html.escape(s.label)}</td>'
                        + (f'<td class="ticker">{html.escape(s.source)}</td>' if src else "")
-                       + f'<td class="level">{fmt_level(key, series.get(asof))}</td>'
+                       + f'<td class="level">{fmt_level(key, series.get(end))}</td>'
                        + f'<td class="flat">{pct_txt}</td>{"".join(cells)}</tr>')
     out.append("</tbody></table>")
     return "".join(out)
+
+
+# --------------------------------------------------------------------------- #
+# Date picker: year -> month -> day                                             #
+# --------------------------------------------------------------------------- #
+def _closest(dates: list[pd.Timestamp], year: int, month: int | None, day: int, prefer_last: bool) -> pd.Timestamp:
+    """Observation in the requested year (and month if it exists there) closest to the requested day."""
+    in_year = [d for d in dates if d.year == year]
+    months = sorted({d.month for d in in_year})
+    m = month if month in months else (months[-1] if prefer_last else months[0])
+    in_month = [d for d in in_year if d.month == m]
+    return min(in_month, key=lambda d: abs(d.day - day))
+
+
+def date_picker(label: str, dates: list[pd.Timestamp], default: pd.Timestamp, key: str,
+                prefer_last: bool) -> pd.Timestamp:
+    """Popover button showing the chosen date; inside, the years, then the months of that year,
+    then the observation dates of that month. Only dates that exist in the data can be chosen.
+
+    The chosen date lives in st.session_state[key]; the three radios only mirror it, so a change in
+    the list of available dates (e.g. a new end date) never resets the choice."""
+    ss = st.session_state
+    ky, km, kd = f"{key}_y", f"{key}_m", f"{key}_d"
+    if ss.get(key) not in dates:
+        ss[key] = default if default in dates else dates[-1 if prefer_last else 0]
+    chosen = ss[key]
+
+    def on_year():
+        ss[key] = _closest(dates, ss[ky], chosen.month, chosen.day, prefer_last)
+
+    def on_month():
+        ss[key] = _closest(dates, chosen.year, ss[km], chosen.day, prefer_last)
+
+    def on_day():
+        ss[key] = ss[kd]
+
+    years = sorted({d.year for d in dates})
+    months = sorted({d.month for d in dates if d.year == chosen.year})
+    days = [d for d in dates if d.year == chosen.year and d.month == chosen.month]
+    ss[ky], ss[km], ss[kd] = chosen.year, chosen.month, chosen
+
+    st.markdown(f'<div class="hdr-label">{label}</div>', unsafe_allow_html=True)
+    with st.popover(f"{chosen:%d %b %Y}", use_container_width=True):
+        st.radio("Year", years, key=ky, horizontal=True, on_change=on_year)
+        st.radio("Month", months, key=km, horizontal=True, on_change=on_month,
+                 format_func=lambda m: calendar.month_abbr[m])
+        st.radio("Day", days, key=kd, horizontal=True, on_change=on_day, format_func=lambda d: f"{d:%a %d}")
+        st.caption("Friday closes (exchange-holiday repeats removed).")
+    return chosen
+
+
+# --------------------------------------------------------------------------- #
+# Series picker grouped by family                                               #
+# --------------------------------------------------------------------------- #
+def family_picker(groups: dict[str, list[str]], default: list[str], key: str,
+                  names: dict[str, str] | None = None) -> list[str]:
+    """One drop-down button per family; each opens the list of its series as checkboxes."""
+    names = names or {}
+    chosen = []
+    for col, (fam, keys) in zip(st.columns(len(groups)), groups.items()):
+        n_on = sum(st.session_state.get(f"{key}_{k}", k in default) for k in keys)
+        with col.popover(f"{fam} ({n_on})", use_container_width=True):
+            for k in keys:
+                if st.checkbox(names.get(k, CATALOG[k].label), value=k in default, key=f"{key}_{k}"):
+                    chosen.append(k)
+    return chosen

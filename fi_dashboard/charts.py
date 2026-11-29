@@ -7,8 +7,8 @@ Guard rails (enforced here, not left to the caller):
   * rebased charts start every series at 100 on the SAME date (the reference date);
   * the unit is always printed on the y-axis (%, bp, base 100, index points, thousands...);
   * step series (Fed target) are drawn as steps; monthly series are labelled as monthly;
-  * each chart can carry a light-grey source line (ticker | field or formula) and a warning
-    when a series is still "to confirm" (toggle "Show tickers & methodology").
+  * each chart can carry a light-grey source line (ticker | field or formula), shown with the
+    "Show tickers & methodology" toggle.
 """
 
 from __future__ import annotations
@@ -39,8 +39,9 @@ def section(title: str) -> None:
     st.markdown(f'<div class="section-title">{title}</div>', unsafe_allow_html=True)
 
 
-def question(text: str) -> None:
-    st.markdown(f'<div class="chart-q">{text}</div>', unsafe_allow_html=True)
+def chart_title(text: str) -> None:
+    """Centred dark-brown title placed directly above a chart."""
+    st.markdown(f'<div class="chart-title">{text}</div>', unsafe_allow_html=True)
 
 
 def method_note(text: str) -> None:
@@ -49,13 +50,8 @@ def method_note(text: str) -> None:
 
 
 def sources_note(keys: list[str], extra: str = "") -> None:
-    """Grey source line + an always-visible warning for series still to be confirmed on Bloomberg."""
+    """Grey source line (ticker | field or formula), shown with the "tickers & methodology" toggle."""
     keys = list(dict.fromkeys(keys))
-    pending = [k for k in keys if CATALOG[k].status == "to confirm"]
-    if pending:
-        st.markdown('<div class="warn-note">To confirm on Bloomberg: '
-                    + "; ".join(f"{CATALOG[k].label} ({CATALOG[k].source})" for k in pending) + "</div>",
-                    unsafe_allow_html=True)
     if show_sources():
         txt = "Sources: " + " &middot; ".join(f"{CATALOG[k].label} = {CATALOG[k].source}" for k in keys)
         st.markdown(f'<div class="src-note">{txt}{"<br>" + extra if extra else ""}</div>', unsafe_allow_html=True)
@@ -145,11 +141,11 @@ def time_chart(df: pd.DataFrame, keys: list[str], start, asof, mode: str = "leve
 
 def panels(df: pd.DataFrame, groups: list[list[str]], start, asof, titles: list[str], mode: str = "level",
            heights=None, height_per_panel: int = 230, bar_keys=(), step_keys=(), hlines=None,
-           colors=None, modes: list[str] | None = None) -> go.Figure:
+           colors=None, modes: list[str] | None = None, names: dict | None = None) -> go.Figure:
     """Stacked panels sharing the time axis; each panel has its own unit, y-axis and (optionally) mode."""
     modes = modes or [mode] * len(groups)
     n = len(groups)
-    fig = make_subplots(rows=n, cols=1, shared_xaxes=True, vertical_spacing=0.08, subplot_titles=titles,
+    fig = make_subplots(rows=n, cols=1, shared_xaxes=True, vertical_spacing=0.12 if n > 1 else 0.08, subplot_titles=titles,
                         row_heights=heights)
     labelled = False
     for r, keys in enumerate(groups, start=1):
@@ -161,20 +157,21 @@ def panels(df: pd.DataFrame, groups: list[list[str]], start, asof, titles: list[
             s, txt = _values(df, k, start, asof, mode)
             if s.empty:
                 continue
+            label = (names or {}).get(k, CATALOG[k].label)
             if k in bar_keys:
-                fig.add_trace(go.Bar(x=s.index, y=s.values, name=CATALOG[k].label, text=txt, textposition="none",
+                fig.add_trace(go.Bar(x=s.index, y=s.values, name=label, text=txt, textposition="none",
                                      marker=dict(color=color, line=dict(width=0)), showlegend=False,
-                                     hovertemplate=f"{CATALOG[k].label}: %{{text}}<extra></extra>"), row=r, col=1)
+                                     hovertemplate=f"{label}: %{{text}}<extra></extra>"), row=r, col=1)
             else:
                 fig.add_trace(go.Scatter(
-                    x=s.index, y=s.values, mode="lines", name=CATALOG[k].label, text=txt, showlegend=False,
+                    x=s.index, y=s.values, mode="lines", name=label, text=txt, showlegend=False,
                     line=dict(color=color, width=2, shape="hv" if k in step_keys else "linear"),
-                    hovertemplate=f"{CATALOG[k].label}: %{{text}}<extra></extra>"), row=r, col=1)
+                    hovertemplate=f"{label}: %{{text}}<extra></extra>"), row=r, col=1)
             if len(keys) > 1:                    # direct label at the end of each line, in text ink
                 labelled = True
                 fig.add_annotation(x=s.index[-1], y=s.values[-1], text=f"<b style='color:{color}'>&#9632;</b> "
-                                   + CATALOG[k].label, showarrow=False, xanchor="left", xshift=6,
-                                   font=dict(size=10, color="#4A3B2E"), row=r, col=1)
+                                   + label, showarrow=False, xanchor="left", xshift=6,
+                                   font=dict(size=11, color="#4A3B2E"), row=r, col=1)
         fig.update_yaxes(title=dict(text=axis_title(keys[0], mode), font=dict(color="#7A6A58", size=11)),
                          row=r, col=1)
         if mode == "rebased":
@@ -186,7 +183,7 @@ def panels(df: pd.DataFrame, groups: list[list[str]], start, asof, titles: list[
     fig.update_layout(showlegend=False, margin=dict(r=150 if labelled else 10))
     for ann in fig.layout.annotations:
         if ann.text in titles:
-            ann.update(font=dict(family="Georgia, serif", size=12, color="#6E4B2E"), x=0, xanchor="left")
+            ann.update(font=dict(family="Georgia, serif", size=14, color="#4A2E1B"), x=0, xanchor="left")
     return fig
 
 
