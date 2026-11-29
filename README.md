@@ -1,5 +1,8 @@
 # US Fixed Income Monitor
 
+**Live dashboard: [us-fixed-income-monitor.streamlit.app](https://us-fixed-income-monitor.streamlit.app/)**
+(opens in any browser, no account needed)
+
 Interactive dashboard for a US fixed-income portfolio manager: Treasury curve, Fed pricing, inflation,
 credit spreads, fixed-income performance and the macro backdrop, built on Bloomberg data
 (31 Dec 2020 to 20 Nov 2026).
