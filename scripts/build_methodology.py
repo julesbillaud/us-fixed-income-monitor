@@ -72,17 +72,17 @@ def main() -> None:
         ["Header", "Start date and end date (year, then month, then Friday close). Every chart window runs from "
                    "the start to the end date; tiles show the level on the end date and the change since the start "
                    "date; the start date is the base-100 date and the comparison curve."],
-        ["Tab 1 - Summary", "Key levels; US macro snapshot; market-moves heatmap (1W, 1M, 3M, YTD, 1Y back from the "
+        ["Tab 1 - Summary", "Key levels; US macro snapshot (latest, previous and start-date release); market-moves heatmap (1W, 1M, 3M, YTD, 1Y back from the "
                             "end date) with 3-year percentile; data dictionary."],
         ["Tab 2 - Macro", "Labour market (payrolls, unemployment, initial and continuing claims, 2x2), activity "
                           "surveys, wages vs CPI, GDP."],
         ["Tab 3 - Rates", "Curve & Fed (H.15 curve and change bars, key yields incl. TIPS and other countries, "
                           "slopes incl. 2s5s and TIPS slopes, Fed upper bound and SOFR, SOFR OIS by tenor); "
                           "Inflation (one chart: breakevens, inflation swaps, CPI/PCE, TIPS, nominal yields, energy "
-                          "in its own USD panel); Carry & duration (UST buckets)."],
-        ["Tab 4 - Credit", "Spreads (CDX IG and HY with period averages, HY vs IG changes, HY/IG ratio, index spread "
-                           "to UST 10Y); Performance (selectable total-return indices, base 100 and period return "
-                           "bars); AI capex (Goldman Sachs projections)."],
+                          "in its own USD panel); Carry & duration (selectable UST buckets)."],
+        ["Tab 4 - Credit", "Spreads (CDX IG left axis and HY right axis with period averages, HY vs IG changes, HY/IG "
+                           "ratio); Performance (selectable total-return indices, base 100); AI capex (Goldman "
+                           "Sachs projections)."],
         ["Comparability rule", "Only series of the same nature and unit share an axis (enforced in code). Otherwise "
                                "separate panels, or rebasing to 100 on the same date."],
         ["How to run", "pip install -r requirements.txt ; streamlit run app.py"],
@@ -129,21 +129,19 @@ def main() -> None:
                        f"least {an.MIN_CHANGES_FOR_VOL} changes. Heatmap colour saturates at {an.SCORE_CAP} sd."],
         ["3Y percentile", "Share of the weekly observations of the past 3 years (end date included) at or below the "
                           "level on the end date; N/A with fewer than 20 observations."],
-        ["Rebase", "100 x level / level on the reference date; all series of a chart rebased on the same date."],
+        ["Rebase", "100 x level / level on the start date; all series of a chart rebased on the same date."],
         ["Curve-move label", f"From the 2Y and 10Y changes: parallel if |slope change| < {an.SLOPE_THRESHOLD_BP:.0f} bp; "
                              "twist if the legs move in opposite directions; otherwise bull/bear steepening/flattening."],
-        ["10Y decomposition", "Change in nominal (H.15) vs change in real (GTII10) and breakeven (USGGBE10); the "
-                              "residual reflects different instruments (constant maturity vs TIPS generic)."],
-        ["Synthetic relative performance", "100 x credit TR index / Treasury TR index of similar duration (IG vs "
-                                           "LUATTRUU, HY vs LT02TRUU 3-5Y). Not an excess return."],
-        ["Spread to UST 10Y", "Index yield to worst minus the H.15 10Y, in bp. Treasuries are not callable, so their "
-                              "yield to maturity equals their yield to worst. Not an OAS: maturities not matched."],
-        ["Beta / correlation", "OLS / Pearson on observation-to-observation changes; rolling versions over 26 observations."],
+        ["Beta / correlation", "OLS / Pearson on observation-to-observation changes."],
+        ["Monthly data", "Macro series are dated at the end of the reference month. For a chosen date, the dashboard uses "
+                         "the release of that calendar month, or the latest one before it if that month is missing."],
+        ["Credit spreads", "CDX IG and HY only. No maturity-matched cash spread (OAS) is in the export, so index yields "
+                           "are never turned into a spread against a single Treasury maturity."],
         ["Return vs volatility", "Total return over the window and annualised std of returns between observations."],
     ], [26, 130])
 
     pending = [[s.label, s.source, s.note] for s in CATALOG.values() if s.status == "to confirm" and s.ticker]
-    sheet(wb, "To_confirm", "Series to confirm on Bloomberg (shown with a warning on screen)",
+    sheet(wb, "To_confirm", "Series to double-check on Bloomberg",
           ["Series", "Ticker | field", "Why"], pending, [28, 40, 110])
     sheet(wb, "Not_available", "Comparisons not possible with the current export", ["Item"],
           [[t] for t in NOT_AVAILABLE], [140])

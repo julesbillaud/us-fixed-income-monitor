@@ -22,7 +22,7 @@ NA = "N/A"
 # Colour tokens (validated with the dataviz palette checker against the beige surface)
 RED = (178, 58, 58)       # adverse move for a long-duration / long-credit holder
 GREEN = (46, 125, 79)     # favourable move
-NEUTRAL = (31, 90, 166)   # direction carries no PnL sign for a bond investor
+NEUTRAL = (128, 128, 128)  # grey: direction carries no PnL sign for a bond investor (slopes, FX, commodities)
 
 
 def _missing(v) -> bool:

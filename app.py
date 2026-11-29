@@ -19,7 +19,7 @@ import streamlit as st
 
 from fi_dashboard import tab_credit, tab_macro, tab_rates, tab_summary
 from fi_dashboard.components import date_picker
-from fi_dashboard.data import GRIDS, holiday_rows, load, nearest_on_or_before, on_grid
+from fi_dashboard.data import GRIDS, load, nearest_on_or_before, on_grid
 from fi_dashboard.theme import CSS
 
 st.set_page_config(page_title="US Fixed Income Monitor", layout="wide", initial_sidebar_state="collapsed")
@@ -45,20 +45,16 @@ dates = list(df.index)
 h1, h2 = st.columns([2.3, 2])
 with h1:
     st.markdown("# US Fixed Income Monitor")
-    st.markdown('<div class="hdr-sub">Rates, Fed pricing, credit and macro drivers: Bloomberg weekly review</div>',
+    st.markdown('<div class="hdr-sub">Rates, Fed pricing, credit and macro drivers</div>',
                 unsafe_allow_html=True)
 with h2:
-    c1, c2, c3 = st.columns([1, 1, 1.05])
+    c0, c1, c2 = st.columns([0.6, 1, 1])
     with c2:
         end = date_picker("End date", dates, dates[-1], "end", prefer_last=True)
     default_start = nearest_on_or_before(df.index, end - pd.DateOffset(years=1)) or dates[0]
     with c1:
         start = date_picker("Start date", [d for d in dates if d < end] or dates[:1], default_start, "start",
                             prefer_last=False)
-    with c3:
-        st.markdown('<div class="hdr-label">&nbsp;</div>', unsafe_allow_html=True)
-        st.toggle("Show tickers & methodology", value=True, key="show_sources",
-                  help="Light-grey Bloomberg tickers, formulas and method notes under every chart.")
 
 if start >= end:
     st.warning("The start date must be before the end date.")
@@ -73,13 +69,3 @@ with rates:
     tab_rates.render_tab(data, df, end, start)
 with credit:
     tab_credit.render_tab(data, df, end, start)
-
-# ---- Footer --------------------------------------------------------------------
-removed = holiday_rows(data["weekly"])
-st.markdown(
-    '<div class="footer">Source: Bloomberg, weekly (Friday close) and month-end data, exported to input/*.csv '
-    f"(scripts/export_inputs.py). Window {start:%d %B %Y} to {end:%d %B %Y}. "
-    + (f"Exchange-holiday repeats removed from the weekly grid: {', '.join(f'{d:%d %b %Y}' for d in removed)}. "
-       if removed else "")
-    + "Series names and units: input/series_dictionary.csv. Missing data is shown as N/A and never estimated.</div>",
-    unsafe_allow_html=True)

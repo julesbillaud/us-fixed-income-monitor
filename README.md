@@ -54,5 +54,5 @@ Each CSV keeps the workbook layout: row 1 = description, row 2 = Bloomberg ticke
 5. Series still to be confirmed on Bloomberg are flagged on screen.
 6. No interpolation, no fill: missing data is N/A.
 
-Header controls: start date and end date (year, then month, then Friday close), and a
-"Show tickers & methodology" toggle that prints sources and method notes in light grey.
+Header controls: start date and end date (year, then month, then Friday close). Tickers, formulas and
+methodology are documented in Methodology.xlsx.

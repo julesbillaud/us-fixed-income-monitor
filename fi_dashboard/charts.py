@@ -7,8 +7,7 @@ Guard rails (enforced here, not left to the caller):
   * rebased charts start every series at 100 on the SAME date (the reference date);
   * the unit is always printed on the y-axis (%, bp, base 100, index points, thousands...);
   * step series (Fed target) are drawn as steps; monthly series are labelled as monthly;
-  * each chart can carry a light-grey source line (ticker | field or formula), shown with the
-    "Show tickers & methodology" toggle.
+  * tickers, formulas and methodology are documented in Methodology.xlsx, not on screen.
 """
 
 from __future__ import annotations
@@ -31,10 +30,6 @@ AXIS_TITLE = {"pct": "%", "bp": "bp", "thousands": "thousands", "years": "years"
 # --------------------------------------------------------------------------- #
 # Notes                                                                         #
 # --------------------------------------------------------------------------- #
-def show_sources() -> bool:
-    return st.session_state.get("show_sources", True)
-
-
 def section(title: str) -> None:
     st.markdown(f'<div class="section-title">{title}</div>', unsafe_allow_html=True)
 
@@ -42,19 +37,6 @@ def section(title: str) -> None:
 def chart_title(text: str) -> None:
     """Centred dark-brown title placed directly above a chart."""
     st.markdown(f'<div class="chart-title">{text}</div>', unsafe_allow_html=True)
-
-
-def method_note(text: str) -> None:
-    if show_sources():
-        st.markdown(f'<div class="section-note">{text}</div>', unsafe_allow_html=True)
-
-
-def sources_note(keys: list[str], extra: str = "") -> None:
-    """Grey source line (ticker | field or formula), shown with the "tickers & methodology" toggle."""
-    keys = list(dict.fromkeys(keys))
-    if show_sources():
-        txt = "Sources: " + " &middot; ".join(f"{CATALOG[k].label} = {CATALOG[k].source}" for k in keys)
-        st.markdown(f'<div class="src-note">{txt}{"<br>" + extra if extra else ""}</div>', unsafe_allow_html=True)
 
 
 def render(fig: go.Figure, key: str) -> None:
@@ -108,7 +90,7 @@ def _values(df: pd.DataFrame, key: str, start, asof, mode: str) -> tuple[pd.Seri
 
 
 def add_lines(fig: go.Figure, df: pd.DataFrame, keys: list[str], start, asof, mode: str, colors=None,
-              step_keys=(), row=None, names=None, width=2) -> None:
+              step_keys=(), row=None, names=None, width=2.6) -> None:
     colors = colors or SERIES
     for i, k in enumerate(keys):
         s, txt = _values(df, k, start, asof, mode)
@@ -128,10 +110,10 @@ def time_chart(df: pd.DataFrame, keys: list[str], start, asof, mode: str = "leve
     fig = go.Figure()
     add_lines(fig, df, keys, start, asof, mode, colors, step_keys, names=names)
     style_figure(fig, height=height, title=title)
-    fig.update_yaxes(title=dict(text=axis_title(keys[0], mode), font=dict(color="#7A6A58", size=11)))
+    fig.update_yaxes(title=dict(text=axis_title(keys[0], mode), font=dict(color="#000000", size=14)))
     for y, label in hlines:
         fig.add_hline(y=y, line=dict(color=CONTEXT, width=1), annotation_text=label,
-                      annotation_font=dict(size=10, color="#7A6A58"), annotation_position="top left")
+                      annotation_font=dict(size=12, color="#000000"), annotation_position="top left")
     if mode == "rebased":
         fig.add_hline(y=100, line=dict(color=CONTEXT, width=1))
     if mode == "change":
@@ -145,52 +127,49 @@ def panels(df: pd.DataFrame, groups: list[list[str]], start, asof, titles: list[
     """Stacked panels sharing the time axis; each panel has its own unit, y-axis and (optionally) mode."""
     modes = modes or [mode] * len(groups)
     n = len(groups)
-    fig = make_subplots(rows=n, cols=1, shared_xaxes=True, vertical_spacing=0.12 if n > 1 else 0.08, subplot_titles=titles,
+    fig = make_subplots(rows=n, cols=1, shared_xaxes=True, vertical_spacing=0.14 if n > 1 else 0.08, subplot_titles=titles,
                         row_heights=heights)
-    labelled = False
+    palette = colors or SERIES
+    n_series = 0                              # one colour per series across all panels, never recycled
     for r, keys in enumerate(groups, start=1):
         mode = modes[r - 1]
         check_comparable(keys, mode)
-        palette = colors or SERIES
-        for i, k in enumerate(keys):             # colours restart in every panel
-            color = palette[i % len(palette)]
+        for k in keys:
+            color = palette[n_series % len(palette)]
+            n_series += 1
             s, txt = _values(df, k, start, asof, mode)
             if s.empty:
                 continue
             label = (names or {}).get(k, CATALOG[k].label)
             if k in bar_keys:
                 fig.add_trace(go.Bar(x=s.index, y=s.values, name=label, text=txt, textposition="none",
-                                     marker=dict(color=color, line=dict(width=0)), showlegend=False,
+                                     marker=dict(color=color, line=dict(width=0)),
                                      hovertemplate=f"{label}: %{{text}}<extra></extra>"), row=r, col=1)
             else:
                 fig.add_trace(go.Scatter(
-                    x=s.index, y=s.values, mode="lines", name=label, text=txt, showlegend=False,
-                    line=dict(color=color, width=2, shape="hv" if k in step_keys else "linear"),
+                    x=s.index, y=s.values, mode="lines", name=label, text=txt,
+                    line=dict(color=color, width=2.6, shape="hv" if k in step_keys else "linear"),
                     hovertemplate=f"{label}: %{{text}}<extra></extra>"), row=r, col=1)
-            if len(keys) > 1:                    # direct label at the end of each line, in text ink
-                labelled = True
-                fig.add_annotation(x=s.index[-1], y=s.values[-1], text=f"<b style='color:{color}'>&#9632;</b> "
-                                   + label, showarrow=False, xanchor="left", xshift=6,
-                                   font=dict(size=11, color="#4A3B2E"), row=r, col=1)
-        fig.update_yaxes(title=dict(text=axis_title(keys[0], mode), font=dict(color="#7A6A58", size=11)),
+        fig.update_yaxes(title=dict(text=axis_title(keys[0], mode), font=dict(color="#000000", size=14)),
                          row=r, col=1)
         if mode == "rebased":
             fig.add_hline(y=100, line=dict(color=CONTEXT, width=1), row=r, col=1)
         for y, label in (hlines or {}).get(r, []):
             fig.add_hline(y=y, line=dict(color=CONTEXT, width=1), row=r, col=1, annotation_text=label,
-                          annotation_font=dict(size=10, color="#7A6A58"), annotation_position="top left")
-    style_figure(fig, height=height_per_panel * n + 60)
-    fig.update_layout(showlegend=False, margin=dict(r=150 if labelled else 10))
+                          annotation_font=dict(size=12, color="#000000"), annotation_position="top left")
+    style_figure(fig, height=height_per_panel * n + 110)
+    fig.update_layout(showlegend=n_series > 1, margin=dict(t=95),
+                      legend=dict(orientation="h", x=0, xanchor="left", y=0.995, yanchor="top", yref="container"))
     for ann in fig.layout.annotations:
         if ann.text in titles:
-            ann.update(font=dict(family="Georgia, serif", size=14, color="#4A2E1B"), x=0, xanchor="left")
+            ann.update(font=dict(family="Georgia, serif", size=15, color="#52321E"), x=0, xanchor="left", yshift=8)
     return fig
 
 
 def mark_date(fig: go.Figure, date: pd.Timestamp, label: str = "Ref.") -> None:
     fig.add_vline(x=date, line=dict(color="#B5A792", width=1, dash="dot"))
     fig.add_annotation(x=date, y=1, yref="paper", text=label, showarrow=False, yanchor="bottom",
-                       font=dict(size=10, color="#7A6A58"))
+                       font=dict(size=12, color="#000000"))
 
 
 # --------------------------------------------------------------------------- #
@@ -209,24 +188,26 @@ def scatter_changes(df: pd.DataFrame, x: str, y: str, start, asof, height: int =
         corr = float(np.corrcoef(d[x], d[y])[0, 1])
         stats.update(beta=float(beta), corr=corr)
     recent = d.index >= d.index.max() - pd.DateOffset(weeks=13) if len(d) else []
-    fig.add_trace(go.Scatter(
-        x=d[x], y=d[y], mode="markers", name="Observations",
-        marker=dict(size=8, color=np.where(recent, SERIES[1], SERIES[0]), opacity=0.75,
-                    line=dict(color="#F6F1E7", width=1)),
-        customdata=[f"{t:%d %b %Y}" for t in d.index],
-        hovertemplate="%{customdata}<br>" + CATALOG[x].label + ": %{x:.2f}<br>" + CATALOG[y].label
-                      + ": %{y:.2f}<extra></extra>", showlegend=False))
+    for mask, name, color in ((~np.asarray(recent, dtype=bool), "Earlier weeks", SERIES[0]),
+                              (np.asarray(recent, dtype=bool), "Last 13 weeks", SERIES[1])):
+        part = d[mask] if len(d) else d
+        fig.add_trace(go.Scatter(
+            x=part[x], y=part[y], mode="markers", name=name,
+            marker=dict(size=9, color=color, opacity=0.85, line=dict(color="#F6F1E7", width=1)),
+            customdata=[f"{t:%d %b %Y}" for t in part.index],
+            hovertemplate="%{customdata}<br>" + CATALOG[x].label + ": %{x:.2f}<br>" + CATALOG[y].label
+                          + ": %{y:.2f}<extra></extra>"))
     if "beta" in stats:
         xs = np.linspace(d[x].min(), d[x].max(), 20)
         fig.add_trace(go.Scatter(x=xs, y=alpha + stats["beta"] * xs, mode="lines", name="OLS fit",
-                                 line=dict(color=CONTEXT, width=2), hoverinfo="skip", showlegend=False))
+                                 line=dict(color=CONTEXT, width=2), hoverinfo="skip"))
     style_figure(fig, height=height, title=title)
     fig.update_layout(hovermode="closest")
     fig.update_xaxes(title=dict(text=f"{CATALOG[x].label}, change ({axis_title(x, 'change')})",
-                                font=dict(color="#7A6A58", size=11)), showgrid=True, gridcolor="#E6DDCD",
+                                font=dict(color="#000000", size=14)), showgrid=True, gridcolor="#E6DDCD",
                      zeroline=True, zerolinecolor=CONTEXT)
     fig.update_yaxes(title=dict(text=f"{CATALOG[y].label}, change ({axis_title(y, 'change')})",
-                                font=dict(color="#7A6A58", size=11)), zeroline=True, zerolinecolor=CONTEXT)
+                                font=dict(color="#000000", size=14)), zeroline=True, zerolinecolor=CONTEXT)
     return fig, stats
 
 

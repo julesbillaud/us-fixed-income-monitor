@@ -9,15 +9,16 @@ import streamlit as st
 
 from . import analytics as an
 from .catalog import CATALOG
-from .charts import method_note, section
+from .charts import section
+from .data import month_obs
 from .components import heatmap_html, render_tiles, series_tile
 from .formatting import NA, change_rgb, fmt_change, fmt_level, rgb_hex
 
-TILES = ["fed12m", "ust2y", "ust10y", "s2s10s", "cdx_ig", "cdx_hy", "ig_pickup", "hy_pickup", "ig_ytw", "hy_ytw"]
+TILES = ["fed12m", "ust2y", "ust10y", "ust30y", "s2s10s", "cdx_ig", "cdx_hy", "cdx_ratio", "ig_ytw", "hy_ytw"]
 HEATMAP = {
     "Rates": ["ust2y", "ust5y", "ust10y", "ust30y", "s2s10s", "s5s30s", "real10y", "be10y", "infl5y5y"],
     "Fed & money markets": ["fed12m", "ois1y", "sofr", "effr"],
-    "Credit": ["cdx_ig", "cdx_hy", "ig_ytw", "hy_ytw", "ig_pickup", "hy_pickup"],
+    "Credit": ["cdx_ig", "cdx_hy", "cdx_ratio", "ig_ytw", "hy_ytw"],
     "Fixed income performance (total return)": ["tsy_tr", "agg_tr", "ig_tr", "hy_tr", "mbs_tr"],
     "Cross-asset": ["vix", "move", "fci_us", "spx", "ndx", "dxy", "eurusd", "usdjpy", "brent", "natgas", "gold",
                     "copper", "de10y", "uk10y", "jp10y"],
@@ -32,56 +33,53 @@ NOT_AVAILABLE = [
     "ABS index, S&P sector P/E, GS financial conditions outside the US (not in this export).",
     "Release dates and consensus for macro data: no surprise index; macro is dated at the reference month.",
     "Issuer ratings: single-name CDS can be grouped by sector only (CDS tab to come).",
-    "Credit index OAS: the spread to UST 10Y uses index yield to worst vs the H.15 10Y (maturities not matched).",
+    "Credit index OAS (maturity-matched cash spread): not in the export, so credit spreads are CDX only.",
     "Free cash flow, WACC and ROIC by issuer for the AI theme.",
 ]
 
 
-def _macro_table(macro: pd.DataFrame, asof: pd.Timestamp) -> str:
-    m = macro.loc[:asof]
+def _macro_table(macro: pd.DataFrame, end: pd.Timestamp, start: pd.Timestamp) -> str:
+    """Latest = release of the end date's month (else the latest before); Previous = the release before it;
+    At start = release of the start date's month (else the latest before). Never N/A while a series has data."""
     out = ['<table class="hm"><thead><tr><th class="left">Indicator</th><th>Reference month</th><th>Latest</th>'
-           "<th>Previous</th><th>Change</th><th>3Y pctile</th></tr></thead><tbody>"]
+           f"<th>Previous</th><th>Change</th><th>At start ({start:%b %Y})</th><th>Change since start</th>"
+           "<th>3Y pctile</th></tr></thead><tbody>"]
     for k in MACRO:
-        s = m[k].dropna()
-        if len(s) < 2:
+        s = macro[k].dropna()
+        e_d, s_d = month_obs(s, end), month_obs(s, start)
+        if e_d is None:
             continue
-        last_d, last, prev = s.index[-1], s.iloc[-1], s.iloc[-2]
-        d = an.to_change_units(k, last, prev)
-        rgb = change_rgb(k, d)
-        color = f' style="color:{rgb_hex(rgb)}"' if rgb else ""
-        pct = an.percentile(s, last_d)
-        freq = "quarter to" if k == "gdp" else ""
+        hist = s.loc[:e_d]
+        last = hist.iloc[-1]
+        prev = hist.iloc[-2] if len(hist) > 1 else None
+
+        def chg_cell(base):
+            if base is None:
+                return '<td class="flat">-</td>'
+            d = an.to_change_units(k, last, base)
+            rgb = change_rgb(k, d)
+            color = f' style="color:{rgb_hex(rgb)}"' if rgb else ""
+            return f'<td class="flat"{color}>{fmt_change(k, d)}</td>'
+
+        at_start = s.loc[s_d] if s_d is not None else None
+        start_lab = "" if s_d is None or (s_d.year, s_d.month) == (start.year, start.month) else f" ({s_d:%b %y})"
+        pct = an.percentile(s, e_d)
+        freq = "quarter to " if k == "gdp" else ""
         out.append(f'<tr><td class="name left" title="{html.escape(CATALOG[k].name)}">{CATALOG[k].label}</td>'
-                   f'<td class="flat">{freq} {last_d:%b %Y}</td><td class="level">{fmt_level(k, last)}</td>'
-                   f'<td class="flat">{fmt_level(k, prev)}</td><td class="flat"{color}>{fmt_change(k, d)}</td>'
-                   f'<td class="flat">{NA if pct is None else f"{pct:.0f}%"}</td></tr>')
+                   f'<td class="flat">{freq}{e_d:%b %Y}</td><td class="level">{fmt_level(k, last)}</td>'
+                   f'<td class="flat">{"-" if prev is None else fmt_level(k, prev)}</td>{chg_cell(prev)}'
+                   f'<td class="flat">{"-" if at_start is None else fmt_level(k, at_start)}{start_lab}</td>'
+                   f'{chg_cell(at_start)}<td class="flat">{NA if pct is None else f"{pct:.0f}%"}</td></tr>')
     out.append("</tbody></table>")
     return "".join(out)
 
 
 def render_tab(data: dict, df: pd.DataFrame, end: pd.Timestamp, start: pd.Timestamp) -> None:
     section("Key levels")
-    method_note(f"Level on {end:%d %b %Y}; change from {start:%d %b %Y} to {end:%d %b %Y}. Red = adverse for a "
-                "long-duration / long-credit investor (higher yields, wider spreads, more tightening priced). "
-                "Spread to UST 10Y = index yield to worst minus the H.15 10Y yield: not an OAS.")
     render_tiles([series_tile(k, df, end, start) for k in TILES])
 
     section("US macro snapshot")
-    st.markdown(_macro_table(data["macro"], end), unsafe_allow_html=True)
-    method_note("Monthly data dated at the end of the reference month (released in the following weeks); "
-                "GDP is quarterly. Change = latest minus previous release, in percentage points (pp) or "
-                "thousands (k).")
+    st.markdown(_macro_table(data["macro"], end, start), unsafe_allow_html=True)
 
     section(f"Market moves to {end:%d %b %Y}")
-    method_note("Horizons measured back from the end date. Each row keeps its own unit (bp for yields and spreads, "
-                "% for prices and total-return indices, points for volatility). Colour intensity = move divided by "
-                "the series' own 1Y realised volatility over the same horizon, saturated at 2.5 sd. 3Y pctile = "
-                "share of the weekly observations of the past 3 years at or below today's level.")
     st.markdown(heatmap_html(HEATMAP, df, end), unsafe_allow_html=True)
-
-    with st.expander("Data dictionary and data not available"):
-        cat = data["catalog_csv"][["bloomberg_ticker", "name", "family", "unit", "frequency", "sector",
-                                   "first_date", "last_date", "observations", "note"]]
-        st.dataframe(cat, use_container_width=True, hide_index=True)
-        st.markdown("**Not compared for lack of data**")
-        st.markdown("\n".join(f"- {t}" for t in NOT_AVAILABLE))

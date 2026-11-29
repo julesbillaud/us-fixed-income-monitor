@@ -1,7 +1,8 @@
 """
-Tab 4 - Credit: CDX IG and HY spreads, HY beta to IG, spread of index yields to the 10Y Treasury,
-fixed-income segment total returns, hyperscaler capex projections (Goldman Sachs).
+Tab 4 - Credit: CDX IG and HY spreads, HY beta to IG, HY/IG ratio, fixed-income segment total
+returns, hyperscaler capex projections (Goldman Sachs).
 
+Credit spreads are CDX only: the dashboard has no maturity-matched cash spread (OAS) in its export.
 Issuer CDS are not shown yet (to be specified).
 """
 
@@ -10,58 +11,65 @@ from __future__ import annotations
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from plotly.subplots import make_subplots
 
 from . import analytics as an
 from .catalog import CATALOG, FI_SEGMENTS
-from .charts import (chart_title, render, scatter_changes, section, show_sources, sources_note,
-                     stats_caption, time_chart)
+from .charts import chart_title, render, scatter_changes, section, time_chart
 from .components import render_tiles, series_tile
 from .formatting import fmt_level
 from .theme import CONTEXT, SERIES, style_figure
 
 SECTIONS = ["Spreads", "Performance", "AI capex"]
-TILES = ["cdx_ig", "cdx_hy", "cdx_ratio", "ig_pickup", "hy_pickup", "ig_ytw", "hy_ytw", "ig_tr", "hy_tr", "vix"]
+TILES = ["cdx_ig", "cdx_hy", "cdx_ratio", "ig_ytw", "hy_ytw", "ig_tr", "hy_tr", "tsy_tr", "agg_tr", "vix"]
+LINE = 2.6
 
 
-def _with_average(df, keys, start, end, height, title="") -> go.Figure:
-    """Spread levels on one bp axis, each with its window average as a dashed line of the same colour."""
-    fig = time_chart(df, keys, start, end, height=height, title=title)
-    for i, k in enumerate(keys):
+def _dual_axis(df, low: str, high: str, start, end, height=500) -> go.Figure:
+    """Two spreads on two bp axes (left = `low`, right = `high`), each with its window average as a
+    dashed line of the same colour. Axis ranges put `high` in the upper part of the chart and `low`
+    in the lower part, so the two lines never sit on top of each other."""
+    fig = go.Figure()
+    for k, color, axis in ((low, SERIES[1], "y"), (high, SERIES[0], "y2")):
         s = df.loc[start:end, k].dropna()
         if s.empty:
             continue
         avg = float(s.mean())
-        fig.add_trace(go.Scatter(x=[s.index[0], s.index[-1]], y=[avg, avg], mode="lines",
-                                 name=f"{CATALOG[k].label} average ({fmt_level(k, avg)})",
-                                 line=dict(color=SERIES[i], width=1.5, dash="dash"),
-                                 hovertemplate=f"{CATALOG[k].label} period average: {fmt_level(k, avg)}<extra></extra>"))
+        fig.add_trace(go.Scatter(x=s.index, y=s.values, mode="lines", name=f"{CATALOG[k].label} (bp, "
+                                 f"{'left' if axis == 'y' else 'right'} axis)", yaxis=axis,
+                                 line=dict(color=color, width=LINE), text=[fmt_level(k, v) for v in s.values],
+                                 hovertemplate=f"{CATALOG[k].label}: %{{text}}<extra></extra>"))
+        fig.add_trace(go.Scatter(x=[s.index[0], s.index[-1]], y=[avg, avg], mode="lines", yaxis=axis,
+                                 name=f"{CATALOG[k].label} period average ({fmt_level(k, avg)})",
+                                 line=dict(color=color, width=1.6, dash="dash"),
+                                 hovertemplate=f"{CATALOG[k].label} period average: {fmt_level(k, avg)}"
+                                               "<extra></extra>"))
+    style_figure(fig, height=height)
+    lo, hi = df.loc[start:end, low].dropna(), df.loc[start:end, high].dropna()
+    if not lo.empty and not hi.empty:
+        r_lo, r_hi = max(lo.max() - lo.min(), 1.0), max(hi.max() - hi.min(), 1.0)
+        fig.update_layout(
+            yaxis=dict(range=[lo.min() - 0.08 * r_lo, lo.max() + 1.25 * r_lo]),
+            yaxis2=dict(range=[hi.min() - 1.25 * r_hi, hi.max() + 0.08 * r_hi]))
+    fig.update_layout(
+        yaxis=dict(title=dict(text=f"{CATALOG[low].label} (bp)", font=dict(size=14, color="#000000"))),
+        yaxis2=dict(title=dict(text=f"{CATALOG[high].label} (bp)", font=dict(size=14, color="#000000")),
+                    overlaying="y", side="right", showgrid=False, tickfont=dict(size=14, color="#000000")),
+        margin=dict(r=78))
     return fig
 
 
 def _spreads(df, end, start):
     section("CDX IG and HY spreads")
-    render(_with_average(df, ["cdx_ig", "cdx_hy"], start, end, height=460), "c_cdx")
-    sources_note(["cdx_ig", "cdx_hy"], f"Dashed lines = average from {start:%d %b %Y} to {end:%d %b %Y}, "
-                                       "same colour as the index. Both in bp on one axis.")
+    render(_dual_axis(df, "cdx_ig", "cdx_hy", start, end), "c_cdx")
 
     left, right = st.columns(2)
     with left:
         section("How HY reacts to IG")
-        fig, stats = scatter_changes(df, "cdx_ig", "cdx_hy", start, end, height=430)
+        fig, _ = scatter_changes(df, "cdx_ig", "cdx_hy", start, end, height=440)
         render(fig, "c_beta_sc")
-        st.markdown(f'<div class="src-note">{stats_caption(stats, "cdx_ig", "cdx_hy")}</div>', unsafe_allow_html=True)
     with right:
         section("HY spread in multiples of IG")
-        render(time_chart(df, ["cdx_ratio"], start, end, height=430), "c_ratio")
-        sources_note(["cdx_ratio"], "Rising = HY widens more than IG in relative terms (decompression).")
-
-    section("Index spread to the 10Y Treasury")
-    render(_with_average(df, ["ig_pickup", "hy_pickup"], start, end, height=420), "c_pickup")
-    sources_note(["ig_pickup", "hy_pickup"],
-                 "Index yield to worst minus the H.15 10Y yield, in bp. Treasuries are not callable, so their "
-                 "yield to maturity equals their yield to worst: both legs are on the same yield basis. Not an "
-                 "OAS: index maturities are not matched to 10 years (HY index duration is close to 3-4 years).")
+        render(time_chart(df, ["cdx_ratio"], start, end, height=440), "c_ratio")
 
 
 def _performance(df, end, start):
@@ -70,36 +78,7 @@ def _performance(df, end, start):
                     format_func=lambda k: CATALOG[k].label, label_visibility="collapsed")
     keys = [k for k in FI_SEGMENTS if k in (pick or [])] or ["agg_tr"]
     colors = [SERIES[FI_SEGMENTS.index(k)] for k in keys]
-    fig = make_subplots(rows=2, cols=1, row_heights=[0.64, 0.36], vertical_spacing=0.15,
-                        subplot_titles=(f"Base 100 on {start:%d %b %Y}",
-                                        f"Total return {start:%d %b %Y} to {end:%d %b %Y} (%)"))
-    rets = []
-    for k, c in zip(keys, colors):
-        r = an.rebase(df.loc[:end, k], start)
-        if not r.empty:
-            fig.add_trace(go.Scatter(x=r.index, y=r.values, mode="lines", name=CATALOG[k].label,
-                                     line=dict(color=c, width=2), legendgroup=k,
-                                     hovertemplate=CATALOG[k].label + ": %{y:.2f}<extra></extra>"), row=1, col=1)
-        chg = an.change_since(df[k], end, start, k).value
-        if chg is not None:
-            rets.append((k, c, chg))
-    fig.add_trace(go.Bar(x=[CATALOG[k].label for k, _, _ in rets], y=[v for _, _, v in rets],
-                         marker=dict(color=[c for _, c, _ in rets], line=dict(width=0)), showlegend=False,
-                         text=[f"{v:+.2f}%" for _, _, v in rets], textposition="outside", cliponaxis=False,
-                         hovertemplate="%{x}: %{text}<extra></extra>", width=0.5), row=2, col=1)
-    fig.add_hline(y=100, line=dict(color=CONTEXT, width=1), row=1, col=1)
-    style_figure(fig, height=720)
-    fig.update_layout(legend=dict(y=1.06), margin=dict(t=60))
-    fig.update_yaxes(title=dict(text="base 100", font=dict(color="#7A6A58", size=12)), row=1, col=1)
-    lim = max([abs(v) for _, _, v in rets] or [1]) * 1.3
-    fig.update_yaxes(title=dict(text="%", font=dict(color="#7A6A58", size=12)), ticksuffix="%", zeroline=True,
-                     zerolinecolor=CONTEXT, range=[min(0, -lim if min(v for _, _, v in rets) < 0 else 0), lim]
-                     if rets else None, row=2, col=1)
-    for ann in fig.layout.annotations:
-        ann.update(font=dict(family="Georgia, serif", size=14, color="#4A2E1B"), x=0, xanchor="left", yshift=6)
-    render(fig, "c_segments")
-    sources_note(keys, "Bloomberg total-return indices (price + coupon), USD unhedged, rebased to 100 on the "
-                       "start date.")
+    render(time_chart(df, keys, start, end, mode="rebased", colors=colors, height=560), "c_segments")
 
 
 def _capex(data):
@@ -119,7 +98,7 @@ def _capex(data):
                                  showlegend=False, hoverinfo="skip"))
         style_figure(fig, height=400)
         fig.update_layout(barmode="stack", hovermode="closest", bargap=0.35)
-        fig.update_yaxes(title=dict(text="USD trillions", font=dict(color="#7A6A58", size=11)))
+        fig.update_yaxes(title=dict(text="USD trillions", font=dict(size=14)))
         render(fig, "c_capex")
     with right:
         first, last = capex.iloc[0], capex.iloc[-1]
@@ -135,9 +114,6 @@ def _capex(data):
         st.markdown(f"<table class='hm'><thead><tr><th class='left'>Component</th><th>{int(first['Year'])} (USD tn)</th>"
                     f"<th>{int(last['Year'])} (USD tn)</th><th>CAGR</th><th>Share {int(last['Year'])}</th></tr></thead>"
                     f"<tbody>{''.join(rows)}</tbody></table>", unsafe_allow_html=True)
-        if show_sources():
-            st.markdown('<div class="src-note">Source: Goldman Sachs projections, as entered in the workbook '
-                        "(Cross-Assets sheet, side table). Annual, not market data.</div>", unsafe_allow_html=True)
 
 def render_tab(data: dict, df: pd.DataFrame, end: pd.Timestamp, start: pd.Timestamp) -> None:
     render_tiles([series_tile(k, df, end, start) for k in TILES])

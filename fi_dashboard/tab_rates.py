@@ -15,7 +15,7 @@ from plotly.subplots import make_subplots
 
 from . import analytics as an
 from .catalog import CATALOG, CURVE_H15, CURVE_REAL, UST_BUCKETS
-from .charts import chart_title, mark_date, method_note, panels, render, section, sources_note, time_chart
+from .charts import chart_title, mark_date, panels, render, section, time_chart
 from .components import family_picker, render_tiles, series_tile
 from .theme import CONTEXT, RAMP, SERIES, style_figure
 
@@ -25,16 +25,16 @@ TILES = ["fdtr_upper", "fed12m", "ust2y", "ust10y", "ust30y", "s2s10s", "s5s30s"
 MAX_LINES = 6       # one colour per series, never recycled
 
 KEY_YIELDS = {
-    "US Treasuries (H.15)": [k for _, _, k in CURVE_H15],
-    "TIPS real yields": [k for _, _, k in CURVE_REAL],
-    "Global government": ["de2y", "de10y", "uk2y", "uk10y", "jp2y", "jp10y"],
+    "US Treasuries": [k for _, _, k in CURVE_H15],
+    "TIPS": [k for _, _, k in CURVE_REAL],
+    "Global": ["de2y", "de10y", "uk2y", "uk10y", "jp2y", "jp10y"],
 }
 SLOPES = ["s2s5s", "s2s10s", "s5s30s", "s10s30s", "s3m10y", "real5s10s", "real10s20s"]
 OIS = ["ois1m", "ois3m", "ois6m", "ois1y"]
 INFLATION = {
     "Inflation": ["swap2y", "be5y", "be10y", "infl5y5y", "cpi", "core_cpi", "pce", "core_pce"],
-    "TIPS real yields": ["real5y", "real10y", "real20y"],
-    "Nominal yields": ["ust5y", "ust10y", "ust20y"],
+    "TIPS": ["real5y", "real10y", "real20y"],
+    "Nominal": ["ust5y", "ust10y", "ust20y"],
     "Energy": ["brent", "wti", "natgas"],
 }
 MONTHLY_NAMES = {k: f"{CATALOG[k].label} (monthly)" for k in ["cpi", "core_cpi", "pce", "core_pce"]}
@@ -88,13 +88,13 @@ def _curve_chart(df: pd.DataFrame, asof, ref, extra, show_real: bool) -> tuple[g
     style_figure(fig, height=640, title=label)
     fig.update_layout(hovermode="closest", legend=dict(y=-0.1, yanchor="top"), margin=dict(t=80))
     fig.update_xaxes(tickvals=TENOR_TICKS, ticktext=[f"{t}Y" for t in TENOR_TICKS], range=[-0.5, 31.5])
-    fig.update_xaxes(title=dict(text="maturity (years, proportional scale)", font=dict(color="#7A6A58", size=11)),
+    fig.update_xaxes(title=dict(text="maturity (years, proportional scale)", font=dict(color="#000000", size=14)),
                      row=2, col=1)
-    fig.update_yaxes(title=dict(text="%", font=dict(color="#7A6A58", size=11)), row=1, col=1)
-    fig.update_yaxes(title=dict(text="bp", font=dict(color="#7A6A58", size=11)), zeroline=True,
+    fig.update_yaxes(title=dict(text="%", font=dict(color="#000000", size=14)), row=1, col=1)
+    fig.update_yaxes(title=dict(text="bp", font=dict(color="#000000", size=14)), zeroline=True,
                      zerolinecolor=CONTEXT, row=2, col=1)
     for ann in fig.layout.annotations:
-        ann.update(font=dict(family="Georgia, serif", size=14, color="#4A2E1B"), x=0, xanchor="left", yshift=6)
+        ann.update(font=dict(family="Georgia, serif", size=14, color="#52321E"), x=0, xanchor="left", yshift=6)
     return fig, label
 
 
@@ -110,39 +110,32 @@ def _curve_and_fed(df, asof, ref):
         show_real = st.checkbox("Show TIPS real yields (5Y, 10Y, 20Y)", value=False, key="r_curve_real")
     fig, _ = _curve_chart(df, asof, ref, extra, show_real)
     render(fig, "r_curve")
-    sources_note([k for _, _, k in CURVE_H15] + ([k for _, _, k in CURVE_REAL] if show_real else []),
-                 "Fed H.15 constant-maturity yields only (no on-the-run generics mixed in). Maturity axis "
-                 "proportional to time. Bull/bear = yields down/up; steepening = 10Y minus 2Y rises; threshold 3 bp.")
 
     left, right = st.columns(2)
     with left:
         section("Key yields")
         keys = _cap(family_picker(KEY_YIELDS, ["ust2y", "ust10y"], "r_ky")) or ["ust10y"]
         render(time_chart(df, keys, ref, asof, height=420), "r_yields_chart")
-        sources_note(keys, "US = Fed H.15 constant maturity; TIPS = Bloomberg generic real yields; other "
-                           "countries = Bloomberg generic benchmarks. All in %.")
     with right:
         section("Curve slopes")
-        pick = st.multiselect("Slopes (bp)", SLOPES, default=["s2s10s", "s3m10y"], key="r_slopes",
-                              format_func=lambda k: CATALOG[k].label)
-        keys = _cap(pick) or ["s2s10s"]
+        pick = st.pills("Slopes (bp)", SLOPES, selection_mode="multi", default=["s2s10s", "s3m10y"], key="r_slopes",
+                        format_func=lambda k: CATALOG[k].label, label_visibility="collapsed")
+        keys = _cap([k for k in SLOPES if k in (pick or [])]) or ["s2s10s"]
         render(time_chart(df, keys, ref, asof, hlines=[(0, "inverted below 0")], height=420), "r_slopes_chart")
-        sources_note(keys)
 
     section("Fed policy and market pricing")
     left, right = st.columns(2)
     with left:
         chart_title("Fed funds target (upper bound) and SOFR")
+        st.markdown('<div style="height:2.75rem"></div>', unsafe_allow_html=True)
         keys = ["fdtr_upper", "sofr"]
         render(time_chart(df, keys, ref, asof, step_keys=("fdtr_upper",), height=420), "r_policy")
-        sources_note(keys, "Target drawn as steps (changes only at FOMC decisions).")
     with right:
         chart_title("SOFR OIS rates")
         pick = st.pills("OIS tenors", OIS, selection_mode="multi", default=["ois3m", "ois1y"], key="r_ois_pick",
                         format_func=lambda k: CATALOG[k].label.replace("SOFR OIS ", ""), label_visibility="collapsed")
         keys = list(pick) or ["ois1y"]
-        render(time_chart(df, keys, ref, asof, height=380), "r_ois")
-        sources_note(keys, "An OIS rate is the AVERAGE expected SOFR over its tenor, not the rate at the end of it.")
+        render(time_chart(df, keys, ref, asof, height=420), "r_ois")
 
 
 # --------------------------------------------------------------------------- #
@@ -150,9 +143,9 @@ def _curve_and_fed(df, asof, ref):
 # --------------------------------------------------------------------------- #
 def _inflation(df, macro, asof, ref):
     section("Inflation, real and nominal yields, energy")
-    keys = family_picker(INFLATION, ["be5y", "be10y", "infl5y5y", "cpi"], "r_inf")
+    keys = _cap(family_picker(INFLATION, ["be5y", "be10y", "infl5y5y", "cpi"], "r_inf"))
     combo = df.join(macro, how="outer")
-    rates = _cap([k for k in keys if CATALOG[k].level_fmt == "pct"])
+    rates = [k for k in keys if CATALOG[k].level_fmt == "pct"]
     oil = [k for k in keys if k in ("brent", "wti")]
     gas = [k for k in keys if k == "natgas"]
     groups, titles = [], []
@@ -169,20 +162,19 @@ def _inflation(df, macro, asof, ref):
                  height_per_panel=520 if len(groups) == 1 else 260, names=MONTHLY_NAMES,
                  hlines={1: [(2, "2% Fed target")]} if any(k in macro.columns for k in rates) else None)
     render(fig, "r_inflation")
-    sources_note(keys, "One unit per panel: % on top; oil and gas in their own USD units below. Market series are "
-                       "weekly Friday closes; CPI and PCE are monthly YoY prints dated at the end of the reference "
-                       "month. TIPS and nominal yields at matching maturities (5Y, 10Y, 20Y).")
 
 
 def _carry_duration(df, asof, ref):
     section("Treasury total return by maturity bucket")
-    keys = UST_BUCKETS + ["tsy_tr"]
-    colors = RAMP + [SERIES[1]]
-    fig = time_chart(df, keys, ref, asof, mode="rebased", colors=colors, height=420)
+    options = UST_BUCKETS + ["tsy_tr"]
+    palette = dict(zip(options, RAMP + [SERIES[0]]))
+    pick = st.pills("Buckets", options, selection_mode="multi", default=options, key="r_bucket_pick",
+                    format_func=lambda k: CATALOG[k].label, label_visibility="collapsed")
+    keys = [k for k in options if k in (pick or [])] or ["tsy_tr"]
+    colors = [palette[k] for k in keys]
+    fig = time_chart(df, keys, ref, asof, mode="rebased", colors=colors, height=460)
     mark_date(fig, ref, "Start = 100")
     render(fig, "r_buckets")
-    sources_note(keys, "All indices rebased to 100 on the start date. Blue shades from short (light) to long "
-                       "(dark) maturity; orange = whole Treasury index.")
 
     left, right = st.columns(2)
     window = df.loc[ref:asof]
@@ -196,30 +188,28 @@ def _carry_duration(df, asof, ref):
             ret, vol = (s.iloc[-1] / s.iloc[0] - 1) * 100, an.ann_vol(s)
             fig.add_trace(go.Scatter(x=[vol], y=[ret], mode="markers+text", name=CATALOG[k].label,
                                      text=[CATALOG[k].label], textposition="top center",
-                                     textfont=dict(size=10, color="#7A6A58"),
+                                     textfont=dict(size=12, color="#000000"),
                                      marker=dict(size=13, color=colors[i], line=dict(color="#F6F1E7", width=2)),
                                      hovertemplate=f"{CATALOG[k].label}: return %{{y:+.2f}}%, vol %{{x:.2f}}%"
                                                    "<extra></extra>", showlegend=False))
         style_figure(fig, height=400)
         fig.update_layout(hovermode="closest")
-        fig.update_xaxes(title=dict(text="annualised volatility (%)", font=dict(color="#7A6A58", size=11)),
+        fig.update_xaxes(title=dict(text="annualised volatility (%)", font=dict(color="#000000", size=14)),
                          showgrid=True, gridcolor="#E6DDCD")
-        fig.update_yaxes(title=dict(text="total return over the period (%)", font=dict(color="#7A6A58", size=11)),
+        fig.update_yaxes(title=dict(text="total return over the period (%)", font=dict(color="#000000", size=14)),
                          zeroline=True, zerolinecolor=CONTEXT)
         render(fig, "r_ret_vol")
-        method_note("Volatility = annualised standard deviation of returns between observations in the window.")
     with right:
         chart_title("Drawdown from the running peak (%)")
         fig = go.Figure()
         for i, k in enumerate(keys):
             dd = an.drawdown(window[k])
             fig.add_trace(go.Scatter(x=dd.index, y=dd.values, mode="lines", name=CATALOG[k].label,
-                                     line=dict(color=colors[i], width=1.6),
+                                     line=dict(color=colors[i], width=2.2),
                                      hovertemplate=CATALOG[k].label + ": %{y:.2f}%<extra></extra>"))
         style_figure(fig, height=400)
-        fig.update_yaxes(title=dict(text="% below peak (within the window)", font=dict(color="#7A6A58", size=11)))
+        fig.update_yaxes(title=dict(text="% below peak (within the window)", font=dict(color="#000000", size=14)))
         render(fig, "r_dd")
-        sources_note(keys)
 
 
 def render_tab(data: dict, df: pd.DataFrame, end: pd.Timestamp, start: pd.Timestamp) -> None:

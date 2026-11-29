@@ -49,18 +49,7 @@ def _add_derived(df: pd.DataFrame) -> pd.DataFrame:
         "real10s20s": lambda d: (d.real20y - d.real10y) * 100,
         "s3m10y": lambda d: (d.ust10y - d.ust3m) * 100,
         "fed12m": lambda d: (d.ois1y - d.sofr) * 100,
-        "be10y_synth": lambda d: d.ust10y - d.real10y,
-        "be5y_synth": lambda d: d.ust5y - d.real5y,
-        "be10y_gap": lambda d: (d.ust10y - d.real10y - d.be10y) * 100,
-        "be5y_gap": lambda d: (d.ust5y - d.real5y - d.be5y) * 100,
-        "ig_pickup": lambda d: (d.ig_ytw - d.ust10y) * 100,
-        "hy_pickup": lambda d: (d.hy_ytw - d.ust10y) * 100,
-        "hy_ig_gap": lambda d: (d.hy_ytw - d.ig_ytw) * 100,
         "cdx_ratio": lambda d: d.cdx_hy / d.cdx_ig,
-        "ig_vs_tsy": lambda d: 100 * d.ig_tr / d.tsy_tr,
-        "hy_vs_tsy35": lambda d: 100 * d.hy_tr / d.tr_3_5,
-        "ust_bund": lambda d: (d.ust10y - d.de10y) * 100,
-        "brent_wti": lambda d: d.brent - d.wti,
     }
     for k, fn in f.items():
         out[k] = fn(out)
@@ -103,3 +92,13 @@ def macro_asof(macro: pd.DataFrame, asof: pd.Timestamp) -> pd.DataFrame:
     """Macro rows whose reference month ends on or before the as-of date (no look-ahead on dates)."""
     return macro.loc[:asof]
 
+
+
+def month_obs(series: pd.Series, date: pd.Timestamp) -> pd.Timestamp | None:
+    """Monthly series: the observation dated in the calendar month of `date` (macro data are dated at the
+    end of their reference month); if that month is missing, the latest observation before it. None only
+    if the series has no data up to that month."""
+    s = series.dropna()
+    month_end = date + pd.offsets.MonthEnd(0)
+    idx = s.index[s.index <= month_end]
+    return idx.max() if len(idx) else None

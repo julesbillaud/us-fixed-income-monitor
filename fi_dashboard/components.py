@@ -11,7 +11,7 @@ import streamlit as st
 
 from . import analytics as an
 from .catalog import CATALOG
-from .charts import show_sources
+from .data import month_obs
 from .formatting import NA, change_rgb, fmt_change, fmt_level, rgb_hex
 
 TILES_PER_ROW = 5          # identical tile width on every tab
@@ -22,12 +22,11 @@ TILES_PER_ROW = 5          # identical tile width on every tab
 # --------------------------------------------------------------------------- #
 def tile_html(label: str, level: str, chg: str, chg_color: str | None, since: str, source: str,
               help_text: str = "") -> str:
-    src = f'<div class="tile-ticker" title="{html.escape(source)}">{html.escape(source)}</div>' if show_sources() else ""
     return (f'<div class="tile" title="{html.escape(help_text)}">'
             f'<div class="tile-label">{html.escape(label)}</div>'
             f'<div class="tile-level">{html.escape(level)}</div>'
-            f'<div class="tile-change" style="color:{chg_color or "#7A6A58"}">{html.escape(chg)}</div>'
-            f'<div class="tile-since">{html.escape(since)}</div>{src}</div>')
+            f'<div class="tile-change" style="color:{chg_color or "#555555"}">{html.escape(chg)}</div>'
+            f'<div class="tile-since">{html.escape(since)}</div></div>')
 
 
 def series_tile(key: str, df: pd.DataFrame, end: pd.Timestamp, start: pd.Timestamp) -> str:
@@ -36,13 +35,19 @@ def series_tile(key: str, df: pd.DataFrame, end: pd.Timestamp, start: pd.Timesta
     Monthly series: level and change use the last release dated on or before each date."""
     s = CATALOG[key]
     series = df[key].dropna()
-    e_d = series.index[series.index <= end].max() if (series.index <= end).any() else None
-    s_d = series.index[series.index <= start].max() if (series.index <= start).any() else None
+    if s.freq == "M":           # monthly: release of the calendar month of each date, else the latest before
+        e_d, s_d = month_obs(series, end), month_obs(series, start)
+    else:
+        e_d = series.index[series.index <= end].max() if (series.index <= end).any() else None
+        s_d = series.index[series.index <= start].max() if (series.index <= start).any() else None
     level = NA if e_d is None or pd.isna(e_d) else fmt_level(key, series.loc[e_d])
-    chg = an.change_since(series, e_d, s_d, key) if e_d is not None and s_d is not None else an.NA_CHANGE
+    if e_d is not None and s_d is not None and s_d == e_d:
+        chg = an.Change(0.0, s_d, 0)
+    else:
+        chg = an.change_since(series, e_d, s_d, key) if e_d is not None and s_d is not None else an.NA_CHANGE
     rgb = change_rgb(key, chg.value)
     if s.freq == "M" and chg.value is not None:
-        since = f"{s_d:%b %y} to {e_d:%b %y} release"
+        since = f"since {s_d:%b %Y} release"
     else:
         since = f"since {start:%d %b %Y}"
     return tile_html(s.label, level, fmt_change(key, chg.value), rgb_hex(rgb) if rgb else None, since, s.source,
@@ -69,7 +74,7 @@ def _cell_style(key: str, value, score) -> str:
 
 
 def heatmap_html(rows: dict[str, list[str]], df: pd.DataFrame, end: pd.Timestamp) -> str:
-    src = show_sources()
+    src = False
     cols = an.HORIZONS
     head = "".join(f"<th>{h}</th>" for h in cols)
     out = ['<table class="hm"><thead><tr><th class="left">Indicator</th>'
